@@ -41,10 +41,6 @@ public static void PrintNoProposals()
         Console.WriteLine("There exists no proposals to this observation");
     }
 
-public static void PrintNoTaxonId()
-    {
-        Console.WriteLine("There exists no Taxon with this ID");
-    }
 
 public static void PrintNoLocation()
     {
@@ -70,9 +66,16 @@ public static string FormattedUnixTime(long unixTimestamp)
 
 
 
+
 public static void PrintProposalRecorded(string TaxonId, int id)
     {
         Console.WriteLine("Proposal of TaxonId: \"" + TaxonId + "\" made on observation " + id); 
     }
 
+public static void PrintBadRequest(string message)
+{
+    Console.WriteLine(message.Trim('"'));
 }
+
+}
+

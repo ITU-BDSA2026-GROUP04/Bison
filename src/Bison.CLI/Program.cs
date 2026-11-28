@@ -6,30 +6,20 @@ using CLIapp;
 
 public class Program 
 {   
-    static Tree _tree = new Tree();
+
     public static async Task<int> Main(string[] args)
     {   
-        //create taxonomy hiearchy
-        buildTree();
 
         //Make client for our web-database on localhost
         HttpClient client = makeClient();
-        return CLIapp.CLIapp.buildRoot(client, args, _tree);
+        return CLIapp.CLIapp.buildRoot(client, args);
         
         
     }
 
-    static void buildTree()
-    {
-        _tree.create();
     
-    }
 
-    public static Tree getTree()
-    {
-        return _tree;
-    
-    }
+
     
 
     static HttpClient makeClient()

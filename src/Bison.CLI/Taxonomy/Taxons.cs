@@ -2,15 +2,14 @@ using CsvHelper;
 
 public record Taxon
 {
-    public string taxonID;
+  
     public Taxon super;
+
+    public string taxonId;
     public List<Taxon> subs = new List<Taxon>();
 
-    public string parentNameUsageID;
-
     public string vernacularName;
-    public string scientificName;
-    public string taxonRank;
+    public string parentNameUsageID;
 
     public void setSuper(Taxon super)
     {

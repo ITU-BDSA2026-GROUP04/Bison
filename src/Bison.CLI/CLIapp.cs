@@ -14,16 +14,16 @@ using System.Security.Cryptography.X509Certificates;
 
 public static class CLIapp
 {
-    
-    public static int buildRoot(HttpClient client, string[] args, Tree tree)
-    {
+
+    public static int buildRoot(HttpClient client, string[] args)
+    {   
         RootCommand root = new RootCommand();
 
         readCommandMethod(client, root);
         observeCommandMethod(client, root);
         commentCommandMethod(client, root);
         discussionCommandMethod(client, root);
-        proposalCommandMethod(client, root, tree);
+        proposeCommandMethod(client, root);
         proposalsCommandMethod(client, root);
         locationCommandMethod(client, root);
 
@@ -86,23 +86,6 @@ public static class CLIapp
         commentCommand.SetAction(async (ParseResult parseResult) =>
         {
             int observationId = parseResult.GetRequiredValue(observationIdArgument);//get the matching observation Id
-            
-            bool observationExists = false;
-            IEnumerable<Observation>? observations = await client.GetFromJsonAsync<IEnumerable<Observation>>("observations");
-            foreach(var o in observations) // checks if the observationid exists. 
-            {
-                if (o.Id == observationId)
-                {
-                    observationExists = true;
-                    break;
-                }
-            }
-
-            if (!observationExists)
-            {
-                UserInterface.PrintObsvervationRecorded("This observation doesn't exist", ""); 
-                return; // Returns such that the comment isn't saved
-            }
 
             string message = parseResult.GetRequiredValue(commentMessageArgument); //get the message
             string Author = Environment.UserName; //get the author
@@ -111,9 +94,17 @@ public static class CLIapp
             var comment = new Comment(observationId, Author, message, Timestamp); //formatting the comment for storage
             //stores the comment in the database
             HttpResponseMessage response = await client.PostAsJsonAsync("comment", comment);
-            response.EnsureSuccessStatusCode();
+
+            if (response.StatusCode == HttpStatusCode.OK)
+            {
+                UserInterface.PrintCommentRecorded(message,observationId); //print confirmation using User Interface
+            } else
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                UserInterface.PrintBadRequest(responseContent);
+            }
             
-            UserInterface.PrintCommentRecorded(message,observationId); //print confirmation using User Interface
+            
         });
     }
 
@@ -141,11 +132,11 @@ public static class CLIapp
         });
     }
 
-    public static void proposalCommandMethod(HttpClient client, RootCommand root, Tree tree)
+    public static void proposeCommandMethod(HttpClient client, RootCommand root)
     {   
 
         //proposal command
-        var proposalCommand = new Command("proposal", "Add a proposal to an observation");
+        var proposalCommand = new Command("propose", "Add a proposal to an observation");
         var observationIdArgument = new Argument<int>("observation-id");
         var proposalTaxonIdArgument = new Argument<string>("Proposal");
         proposalCommand.Add(proposalTaxonIdArgument);
@@ -156,29 +147,7 @@ public static class CLIapp
         {
             int observationId = parseResult.GetRequiredValue(observationIdArgument);//get the matching observation Id
             string TaxonId = parseResult.GetRequiredValue(proposalTaxonIdArgument); //get the taxonID
-
-            if (!tree.exists(TaxonId))
-            {
-                UserInterface.PrintNoTaxonId();
-                return;
-            }
-            bool observationExists = false;
-            IEnumerable<Observation>? observations = await client.GetFromJsonAsync<IEnumerable<Observation>>("observations");
             
-            foreach(var o in observations) // checks if the observationid exists. 
-            {
-                if (o.Id == observationId)
-                {
-                    observationExists = true;
-                    break;
-                }
-            }
-
-            if (!observationExists)
-            {
-                UserInterface.PrintObsvervationRecorded("This observation doesn't exist", ""); 
-                return; // Returns such that the comment isn't saved
-            }
 
             string Author = Environment.UserName; //get the author
             long Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(); //get the time
@@ -187,9 +156,16 @@ public static class CLIapp
             var proposal = new Proposal(observationId, Author, Timestamp, TaxonId); //formatting the comment for storage
             //stores the proposal in the database
             HttpResponseMessage response = await client.PostAsJsonAsync("proposal", proposal);
-            response.EnsureSuccessStatusCode();
+
+            if (response.StatusCode == HttpStatusCode.OK)
+            {
+                UserInterface.PrintProposalRecorded(TaxonId,observationId); //print confirmation using User Interface
+            } else
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                UserInterface.PrintBadRequest(responseContent);
+            }
             
-            UserInterface.PrintProposalRecorded(TaxonId,observationId); //print confirmation using User Interface
         });
     }
 
@@ -218,7 +194,7 @@ public static class CLIapp
 
     public static void locationCommandMethod(HttpClient client, RootCommand root)
     {   
-        var locationCommand = new Command("location", "Displays all observation from this location");
+        var locationCommand = new Command("location", "Displays all observations from this location");
         var locationArgument = new Argument<string>("Location");
         locationCommand.Add(locationArgument);
         root.Add(locationCommand);
@@ -254,5 +230,7 @@ public static class CLIapp
 
         });
     }
+
+
 }
 

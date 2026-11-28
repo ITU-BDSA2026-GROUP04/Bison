@@ -50,7 +50,7 @@ dotnet run proposals <ObservationId>
 `<ObservationId>` is the ID of the observation you want to comment on
 
 ```bash
-dotnet run proposal "<TaxonId>" <ObservationId>
+dotnet run propose "<TaxonId>" <ObservationId>
 ```
 
 #### Read observations with a specific location
