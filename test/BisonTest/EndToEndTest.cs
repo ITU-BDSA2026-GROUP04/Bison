@@ -26,6 +26,7 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
     //Add an observation and check that the terminal output is correct
     public  async Task ObserveAndCheckOutput()
     {   
+        //Arrange
         //Reset all databases 
         HelpFunction.resetDatabases();
 
@@ -36,10 +37,11 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
         var output = new StringWriter();
         Console.SetOut(output);
 
+        //Act
         //Use observe command in program
         var exitCode = CLIapp.CLIapp.buildRoot(client,"observe Test Observation TestLocation".Split(' '));
        
-        
+        //Assert
         //Check that exit code is 0, it means the run succeeded
         Assert.True(exitCode == 0);
 
@@ -51,7 +53,8 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
 
     [Fact]
     public async Task ReadObservations()
-    {
+    {   
+        //Arrange
         //Reset all databases 
         HelpFunction.resetDatabases();
 
@@ -62,7 +65,7 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
         var output = new StringWriter();
         Console.SetOut(output);
 
-        
+        //Act
         //Store observation manually
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         HttpResponseMessage response1 = await client.PostAsJsonAsync("observation", new Observation(1, "TestUser",timestamp, "Test Observation", "TestLocation"));
@@ -72,6 +75,7 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
         //Read observations in the database
         var exitCode = CLIapp.CLIapp.buildRoot(client,"read".Split(' '));
 
+        //Assert
         //Check that exit code is 0, it means the run succeeded
         Assert.True(exitCode == 0);
         
@@ -83,7 +87,8 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
     [Fact]
     public async Task ProposalInvalidTaxonID()
     //Tests that if a proposal is made with invalid taxon id, the program outputs that
-    {
+    {   
+        //Arrange
         //Reset all databases 
         HelpFunction.resetDatabases();
 
@@ -94,14 +99,16 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
         var output = new StringWriter();
         Console.SetOut(output);
 
+        //Act
         //Store observation with id 1, otherwise program would output that there exists no observation
         await client.PostAsJsonAsync("observation", new Observation(1, "TestUser",DateTimeOffset.UtcNow.ToUnixTimeSeconds(), "Test Observation", "TestLocation"));
         //Make proposal observations in the database
         var exitCode = CLIapp.CLIapp.buildRoot(client,"propose TaxonID 1".Split(' '));
 
-        //Retrieve stored comments
-        IEnumerable<Comment> comments = await client.GetFromJsonAsync<IEnumerable<Comment>>($"comments?id={1}");
+        //Retrieve stored proposals
+        IEnumerable<Proposal> proposals = await client.GetFromJsonAsync<IEnumerable<Proposal>>($"proposals?id={1}");
 
+        //Assert
         //Check that exit code is 0, it means the run succeeded
         Assert.True(exitCode == 0);
     
@@ -110,7 +117,7 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
         Assert.Contains("There exists no Taxon with this id", output.ToString());
 
         //Check that it was not stored in the database
-        Assert.True(comments.Count() == 0);
+        Assert.Empty(proposals);
         
 
       
@@ -119,7 +126,8 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
     [Fact]
     public async Task ProposalInvalidObservationID()
     //Test that if observation id does not exist, then the program outputs that message
-    {
+    {   
+        //Arrange
         //Reset all databases 
         HelpFunction.resetDatabases();
 
@@ -139,11 +147,43 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
         //Check that exit code is 0, it means the run succeeded
         Assert.True(exitCode == 0);
         
-        //Check that the program says no such taxonID exists
+        //Check that the program says no such observation exists
         Assert.Contains("There exists no observation with this ", output.ToString());
 
         //Check that the proposal was not stored
-        Assert.True(proposals.Count() == 0);
+        Assert.Empty(proposals);
+        
+    }
+
+    [Fact]
+    public async Task commentInvalidObservationID()
+    //Test that if observation id does not exist, then the program outputs that message
+    {   
+        //Arrange
+        //Reset all databases 
+        HelpFunction.resetDatabases();
+
+        //Make HTTP client
+        HttpClient client = _fixture.CreateClient(); 
+
+        //Make stringwriter so we can read the output of the program
+        var output = new StringWriter();
+        Console.SetOut(output);
+        
+        //Make comment observations in the database
+        var exitCode = CLIapp.CLIapp.buildRoot(client,new string[]{"comment", "saw one too", "1"});
+
+        //Retrieve comments from database
+        IEnumerable<Comment> comments = await client.GetFromJsonAsync<IEnumerable<Comment>>($"comments?id={1}");
+
+        //Check that exit code is 0, it means the run succeeded
+        Assert.True(exitCode == 0);
+        
+        //Check that the program says no such observation exists
+        Assert.Contains("There exists no observation with this ", output.ToString());
+
+        //Check that the proposal was not stored
+        Assert.Empty(comments);
         
     }
 }
