@@ -5,10 +5,10 @@ using Bison.Infrastructure.Repositories;
 using Microsoft.VisualBasic;
 
 namespace Bison.Infrastructure.Services;
-public record ObservationViewModel(string Author, string Message, string Timestamp, Taxon Taxon, int? TaxonId, string? ImageURL);
+public record ObservationViewModel(string Author, string Message, string Timestamp, Taxon Taxon, int? TaxonId, string? ImageURL, string Level);
 
 //public record Comment(string Author, string Message, string Timestamp); Obsolete, now using the Comment class from the Post.cs model instead of a separate record.
-public record ObservationDetailViewModel(string Author, string Message, string Timestamp, List<Comment> Comment, List<Proposal> Proposals, string? ImageURL = null);
+public record ObservationDetailViewModel(string Author, string Message, string Timestamp, List<Comment> Comment, List<Proposal> Proposals, string? ImageURL = null, string Level = "");
 
 public interface IObservationService
 {
@@ -35,14 +35,14 @@ public class ObservationService : IObservationService
     public List<ObservationViewModel> GetObservations(int page = 1)
     {
         return _repository.GetAllObservations(page)
-            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL)).ToList();
+            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level)).ToList();
     }
 
 
     public List<ObservationViewModel> GetObservationsFromAuthor(string author, int page = 1)
     {
         return _repository.GetByAuthor(author, page)
-            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL)).ToList();
+            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level)).ToList();
     }
 
     public ObservationDetailViewModel GetObservationDetailsById(int id, int page = 1)
@@ -54,7 +54,7 @@ public class ObservationService : IObservationService
         var comments = (post as Observation)?.Comments?.ToList() ?? new List<Comment>(); //if this post is an Observation, get its comments, otherwise return an empty list.
         var proposals = (post as Observation)?.Proposals?.ToList() ?? new List<Proposal>(); 
             return new ObservationDetailViewModel(
-                post.Author.UserName, post.Text, post.TimeStamp.ToString("dd/MM/yyyy HH:mm"), comments, proposals, observation?.ImageURL);
+                post.Author.UserName, post.Text, post.TimeStamp.ToString("dd/MM/yyyy HH:mm"), comments, proposals, observation?.ImageURL, post.Author.Level);
     }
 
     public List<ObservationViewModel> GetFilteredObservations(int taxonId, int page = 1)
@@ -80,7 +80,7 @@ public class ObservationService : IObservationService
        var result = new List<ObservationViewModel> ();
        foreach(var ob in filteredObservations)
         {
-            result.Add(new ObservationViewModel(ob.Author.UserName,ob.Text,ob.TimeStamp.ToString(), ob.Taxon, ob.TaxonId, ob.ImageURL));
+            result.Add(new ObservationViewModel(ob.Author.UserName,ob.Text,ob.TimeStamp.ToString(), ob.Taxon, ob.TaxonId, ob.ImageURL, ob.Author.Level));
         }
         return result;
     }

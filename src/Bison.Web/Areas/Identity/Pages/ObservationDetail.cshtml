@@ -13,7 +13,7 @@
     <h3>
     <p class="observations">
         <strong>
-            <a href="/@Model.Observations.Author">@Model.Observations.Author</a>
+            <a href="/@Model.Observations.Author">@Model.Observations.Author</a> <small>(@Model.Observations.Level)</small>
             </strong>
             @Model.Observations.Message
             <small>&mdash; @Model.Observations.Timestamp</small>
@@ -30,7 +30,7 @@
                    <li>
                     <p>
                         <strong>
-                            <a href = "/@(ob.Author?.UserName?? "Unknown")"> @(ob.Author?.UserName?? "Unknown")</a>
+                            <a href = "/@(ob.Author?.UserName?? "Unknown")"> @(ob.Author?.UserName?? "Unknown")</a> <small>(@(ob.Author?.Level))</small>
                         </strong>
                         @ob.Text
                         <small>&mdash;@ob.TimeStamp.ToString("dd/MM/yyyy HH:mm")</small>
@@ -65,7 +65,7 @@
                    <li>
                     <p>
                         <strong>
-                            <a href = "/@(ob.Author?.UserName?? "Unknown")"> @(ob.Author?.UserName?? "Unknown")</a>
+                            <a href = "/@(ob.Author?.UserName?? "Unknown")"> @(ob.Author?.UserName?? "Unknown")</a> <small>(@(ob.Author?.Level))</small>
                         </strong>
                         @ob.Text
                         <small>&mdash;@ob.TimeStamp.ToString("dd/MM/yyyy HH:mm")</small>

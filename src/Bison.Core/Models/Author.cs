@@ -18,4 +18,12 @@ public class Author : IdentityUser<int>
         >= 10  => "bronze spotter",
         _      => "newbie"
     };
+
+    // How much XP you need to reach the NEXT level.
+    public int NextLevelXP => XP switch
+    {
+        >= 50 => 100,
+        >= 10 => 50,
+        _     => 10
+    };
 }
