@@ -9,7 +9,7 @@ using System;
 using System.Numerics;
 using System.Collections;
 [assembly: DafnyAssembly.DafnySourceAttribute(@"// dafny 4.11.0.0
-// Command-line arguments: build -t cs FilterWrapper.dfy
+// Command-line arguments: translate cs --include-runtime FilterWrapper.dfy
 // FilterWrapper.dfy
 
 
@@ -25,6 +25,8 @@ module FilterWrapper {
 
 module Models {
   function FilterBy(root: Taxon, obs: seq<Observation>): seq<Observation>
+    ensures forall o: Observation {:trigger o in FilterBy(root, obs)} {:trigger o.getTaxon()} {:trigger o in obs} :: o in obs && o.getTaxon().isSubTaxon(root) ==> o in FilterBy(root, obs)
+    ensures forall o: Observation {:trigger o.getTaxon()} {:trigger o in obs} {:trigger o in FilterBy(root, obs)} :: (o in FilterBy(root, obs) ==> o in obs) && (o in FilterBy(root, obs) ==> o.getTaxon().isSubTaxon(root) || o.getTaxon() == root)
     decreases |obs|
   {
     if |obs| == 0 then

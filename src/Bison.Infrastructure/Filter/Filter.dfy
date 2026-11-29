@@ -14,6 +14,10 @@ module Models{
 
     function FilterBy(root: Taxon, obs: seq<Observation>): seq<Observation>
     decreases |obs|
+    
+    ensures forall o :: o in obs && o.getTaxon().isSubTaxon(root) ==> o in FilterBy(root,obs)
+    ensures forall o :: o in FilterBy(root,obs) ==> o in obs && (o.getTaxon().isSubTaxon(root) || o.getTaxon() == root)
+    
     {
         if |obs| == 0 then 
             [] // Base case: empty sequence
@@ -23,12 +27,4 @@ module Models{
             then [obs[0]] + filteredObs //add the observation to the filtered obs
             else filteredObs //if not just return the filteredObs
     }
-    /*
-    module Filter
-{
-    import opened Models
-    function FilterBy(root: Taxon, obs : seq<Observation>): seq<Observation>
-}
-
-    */
 }
