@@ -1,107 +1,190 @@
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Diagnostics;
+using CsvTest;
+using System.Net;
+using System.Net.Http.Json;
+using HelpFunctions;
+using System.Net.Http.Headers;
 
-namespace BisonTest;
+//Both E2E classes are in this collection, so they run sequentially instead of parallel
+//This ensured that access to the test database does not overlap
+[Collection("EndToEndTest")]
 
-public class EndtoEndTest
+public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
 {
-    [Fact]
-    //Add a observation manually to observation.csv and see if the read function actually reads it correctly
-    //then delete that test observation and return the csv file to its original state
-    public void ReadWithExistingObservation()
+    private readonly WebApplicationFactory<ProgramDB> _fixture;
+    public EndToEndTest(
+        WebApplicationFactory<ProgramDB> fixture)
     {
-        //making observation.csv as our test file. This can be changed once the database isnt hardcoded in program.cs
-        string testFile = "observations.csv";
-        string? backup = null;
+        _fixture = fixture;
+    }
 
-        //Just saving the original csv file so we can always return it back to the orignal state after the test.
-        if (File.Exists(testFile))
-        {
-            backup = File.ReadAllText(testFile);  // save original
-        }
 
-        //Overwrite the original csv file with predictible text we can test for
-        File.WriteAllText(testFile, "Id,Author,Timestamp,Message\n1,TestUser,1234567890,Test Observation\n");
 
-        //run the correct things in the command line like a user would
-        var process = new Process();
-        process.StartInfo.FileName = "dotnet";
-        process.StartInfo.WorkingDirectory = Directory.GetCurrentDirectory();
+
+    [Fact]
+    //Add an observation and check that the terminal output is correct
+    public  async Task ObserveAndCheckOutput()
+    {   
+        //Arrange
+        //Reset all databases 
+        HelpFunction.resetDatabases();
+
+        //Make HTTP client
+        HttpClient client = _fixture.CreateClient(); 
+
+        //Make stringwriter so we can read the output of the program
+        var output = new StringWriter();
+        Console.SetOut(output);
+
+        //Act
+        //Use observe command in program
+        var exitCode = CLIapp.CLIapp.buildRoot(client,"observe Test Observation TestLocation".Split(' '));
+       
+        //Assert
+        //Check that exit code is 0, it means the run succeeded
+        Assert.True(exitCode == 0);
+
+        //Check that the output in terminal is correct when confirming the observation stored
+        Assert.Contains("Observation: \"Test Observation\" recorded at TestLocation", output.ToString());
+
+       
+    }
+
+    [Fact]
+    public async Task ReadObservations()
+    {   
+        //Arrange
+        //Reset all databases 
+        HelpFunction.resetDatabases();
+
+        //Make HTTP client
+        HttpClient client = _fixture.CreateClient(); 
+
+        //Make stringwriter so we can read the output of the program
+        var output = new StringWriter();
+        Console.SetOut(output);
+
+        //Act
+        //Store observation manually
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        HttpResponseMessage response1 = await client.PostAsJsonAsync("observation", new Observation(1, "TestUser",timestamp, "Test Observation", "TestLocation"));
+        output = new StringWriter();
+        Console.SetOut(output);
+
+        //Read observations in the database
+        var exitCode = CLIapp.CLIapp.buildRoot(client,"read".Split(' '));
+
+        //Assert
+        //Check that exit code is 0, it means the run succeeded
+        Assert.True(exitCode == 0);
         
-        //get the path so the test is universal
-        //string projectPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src","Bison.CLI"));
-        process.StartInfo.Arguments = $"run --project ../../../../../src/Bison.CLI -- read";
-
-        //run command directly and capture what the program prints
-        process.StartInfo.RedirectStandardOutput = true;
-        process.StartInfo.UseShellExecute = false;
-        
-        process.Start();
-
-        //Collect the output
-        string output = process.StandardOutput.ReadToEnd();
-        process.WaitForExit();
-
-        Assert.Contains("TestUser", output);
-        Assert.Contains("Test Observation", output);
-
-        // Cleanup, restore original
-        if (backup != null)
-        {
-            File.WriteAllText(testFile, backup); //restore the csv file to its original state. 
-        }
-        else
-        {
-        File.Delete(testFile);  // only delete if it didn't exist before (just a precaution)
-        }
+        //Check that the program returns the correct observation
+        Assert.Contains("TestUser", output.ToString());
+        Assert.Contains("Test Observation at TestLocation", output.ToString());
     }
     
     [Fact]
+    public async Task ProposalInvalidTaxonID()
+    //Tests that if a proposal is made with invalid taxon id, the program outputs that
+    {   
+        //Arrange
+        //Reset all databases 
+        HelpFunction.resetDatabases();
+
+        //Make HTTP client
+        HttpClient client = _fixture.CreateClient(); 
+
+        //Make stringwriter so we can read the output of the program
+        var output = new StringWriter();
+        Console.SetOut(output);
+
+        //Act
+        //Store observation with id 1, otherwise program would output that there exists no observation
+        await client.PostAsJsonAsync("observation", new Observation(1, "TestUser",DateTimeOffset.UtcNow.ToUnixTimeSeconds(), "Test Observation", "TestLocation"));
+        //Make proposal observations in the database
+        var exitCode = CLIapp.CLIapp.buildRoot(client,"propose TaxonID 1".Split(' '));
+
+        //Retrieve stored proposals
+        IEnumerable<Proposal> proposals = await client.GetFromJsonAsync<IEnumerable<Proposal>>($"proposals?id={1}");
+
+        //Assert
+        //Check that exit code is 0, it means the run succeeded
+        Assert.True(exitCode == 0);
     
-    public void StoreObservationInDatabase()
-    { //Run the observe function with the message "penguin" and check if was actually stored
-
-        //Same setup as the test above. Declare the test file and check if it exists as well as write the Headers
-        string testFile = "observations.csv";
-        string? backup = null;
-
-        //Just saving the original csv file so we can always return it back to the orignal state after the test.
-        if (File.Exists(testFile))
-        {
-            backup = File.ReadAllText(testFile);  // save original
-        }
-
-        //Overwrite the original csv file with predictible text we can test for
-        File.WriteAllText(testFile, "Id,Author,Timestamp,Message\n");
-
-        //run the correct things in the command line like a user would
-        var process = new Process();
-        process.StartInfo.FileName = "dotnet";
-        process.StartInfo.WorkingDirectory = Directory.GetCurrentDirectory();
         
-        //again just like in the other test. Build the command like a user would 
-        //with some weird stuff so the directory path is correct.
-        process.StartInfo.Arguments = $"run --project ../../../../../src/Bison.CLI -- observe \"penguin\" ";
+        //Check that the program says no such taxonID exists
+        Assert.Contains("There exists no Taxon with this id", output.ToString());
 
-        //run command directly and capture what the program prints
-        process.StartInfo.RedirectStandardOutput = true;
-        process.StartInfo.UseShellExecute = false;
-
-        //run and wait for it to finish
-        process.Start();
-        process.WaitForExit();
-
-        // "is penguin actually in the file we just wrote it to"
-        string fileContent = File.ReadAllText(testFile);
-        Assert.Contains("penguin", fileContent);
-        //"is the username there too?"
-        Assert.Contains(Environment.UserName, fileContent);
-
-        // Same cleanup as in the other test
-        if (backup != null)
-            File.WriteAllText(testFile, backup);
-        else
-            File.Delete(testFile);
+        //Check that it was not stored in the database
+        Assert.Empty(proposals);
         
-    
+
+      
+    }
+
+    [Fact]
+    public async Task ProposalInvalidObservationID()
+    //Test that if observation id does not exist, then the program outputs that message
+    {   
+        //Arrange
+        //Reset all databases 
+        HelpFunction.resetDatabases();
+
+        //Make HTTP client
+        HttpClient client = _fixture.CreateClient(); 
+
+        //Make stringwriter so we can read the output of the program
+        var output = new StringWriter();
+        Console.SetOut(output);
+        
+        //Make proposal observations in the database
+        var exitCode = CLIapp.CLIapp.buildRoot(client,"propose MSTSNM:Arter:cb487af6-7074-427a-a7cb-b20900a28376 1".Split(' '));
+
+        //Retrieve proposals from database
+        IEnumerable<Proposal> proposals = await client.GetFromJsonAsync<IEnumerable<Proposal>>($"proposals?id={1}");
+
+        //Check that exit code is 0, it means the run succeeded
+        Assert.True(exitCode == 0);
+        
+        //Check that the program says no such observation exists
+        Assert.Contains("There exists no observation with this ", output.ToString());
+
+        //Check that the proposal was not stored
+        Assert.Empty(proposals);
+        
+    }
+
+    [Fact]
+    public async Task commentInvalidObservationID()
+    //Test that if observation id does not exist, then the program outputs that message
+    {   
+        //Arrange
+        //Reset all databases 
+        HelpFunction.resetDatabases();
+
+        //Make HTTP client
+        HttpClient client = _fixture.CreateClient(); 
+
+        //Make stringwriter so we can read the output of the program
+        var output = new StringWriter();
+        Console.SetOut(output);
+        
+        //Make comment observations in the database
+        var exitCode = CLIapp.CLIapp.buildRoot(client,new string[]{"comment", "saw one too", "1"});
+
+        //Retrieve comments from database
+        IEnumerable<Comment> comments = await client.GetFromJsonAsync<IEnumerable<Comment>>($"comments?id={1}");
+
+        //Check that exit code is 0, it means the run succeeded
+        Assert.True(exitCode == 0);
+        
+        //Check that the program says no such observation exists
+        Assert.Contains("There exists no observation with this ", output.ToString());
+
+        //Check that the proposal was not stored
+        Assert.Empty(comments);
+        
     }
 }
+
