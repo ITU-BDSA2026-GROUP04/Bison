@@ -40,7 +40,8 @@ public class FuzzEndToEndTest : IClassFixture<WebApplicationFactory<ProgramDB>>
      [Fact]
     public async Task FuzzEndToEnd()
 
-    {
+    {   
+        //Arrange + Act
         HelpFunction.resetDatabases();
 
         HttpClient client = _fixture.CreateClient();
@@ -58,7 +59,7 @@ public class FuzzEndToEndTest : IClassFixture<WebApplicationFactory<ProgramDB>>
         await sortComments();
         await sortProposals();
 
-
+        //Assert
         //Check that the number of expected and actual stored posts are correcnt
         Assert.Equal(expectedObservationsStored.Count(), actualStoredObservations.Count());
         Assert.Equal(expectedCommentsStored.Count(), actualStoredComments.Count());
