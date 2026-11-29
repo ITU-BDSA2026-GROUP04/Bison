@@ -33,6 +33,20 @@
                     <td><strong>User Level:</strong></td>
                     <td>@Model.CurrentUser.Level</td>
                 </tr>
+                <tr>
+                    <td><strong>Progress:</strong></td>
+                    <td>
+                        @if (Model.CurrentUser.XP >= 100)
+                        {
+                            <span>Max level reached!</span>
+                        }
+                        else
+                        {
+                            <progress value="@Model.CurrentUser.XP" max="@Model.CurrentUser.NextLevelXP"></progress>
+                            <span>@Model.CurrentUser.XP / @Model.CurrentUser.NextLevelXP XP</span>
+                        }
+                    </td>
+                </tr>
             </table>
         </div>
 
