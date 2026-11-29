@@ -22,7 +22,7 @@ public class Tree
     public void create()
     {
         CsvReader<Taxon> reader = new (
-       fullPath: "../../src/Bison.CLI/Taxonomy/joined.csv", 
+       fullPath: Path.Combine(AppContext.BaseDirectory, "Taxonomy", "joined.csv"), 
         columnsToRead: new string[] { "dwc:taxonID", "dwc:parentNameUsageID", "dwc:vernacularName" }, 
         mapper: new TaxonMapper()
         );
