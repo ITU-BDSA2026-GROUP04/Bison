@@ -1,10 +1,11 @@
 ---
 name: User story
-about: The purpose of the template is to structure user-story issues the same way.
+about: Structure issues with user-stories the same.
 title: As a user, I want/can <goal> [, so that <benefit>].
 labels: user story
 assignees: ''
 
 ---
 
-
+Acceptance criteria
+- [ ]
