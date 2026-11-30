@@ -186,5 +186,91 @@ public class EndToEndTest: IClassFixture<WebApplicationFactory<ProgramDB>>
         Assert.Empty(comments);
         
     }
+
+    [Fact]
+    public async Task observationsWithLocationFilteredCorrectly()
+    //Getting observation with a specific location only gets observations with that location 
+    {
+        //Arrange
+        //Reset all databases 
+        HelpFunction.resetDatabases();
+
+        //Make HTTP client
+        HttpClient client = _fixture.CreateClient(); 
+
+        //Make stringwriter so we can read the output of the program
+        var output = new StringWriter();
+        Console.SetOut(output);
+        
+        //Act
+        //Make observations with different locations in the database
+        await client.PostAsJsonAsync("observation", new Observation(1, "User1",DateTimeOffset.UtcNow.ToUnixTimeSeconds(), "Observation1", "Location0"));
+        await client.PostAsJsonAsync("observation", new Observation(1, "User2",DateTimeOffset.UtcNow.ToUnixTimeSeconds(), "Observation2", "Location2"));
+        await client.PostAsJsonAsync("observation", new Observation(1, "User3",DateTimeOffset.UtcNow.ToUnixTimeSeconds(), "Observation3", "Location0"));
+        await client.PostAsJsonAsync("observation", new Observation(1, "User4",DateTimeOffset.UtcNow.ToUnixTimeSeconds(), "Observation4", "Location4"));
+        await client.PostAsJsonAsync("observation", new Observation(1, "User5",DateTimeOffset.UtcNow.ToUnixTimeSeconds(), "Observation5", "Location0"));
+
+        //Make location command to filter by Location0
+        var exitCode = CLIapp.CLIapp.buildRoot(client,new string[]{"location", "Location0"});
+
+        //Assert
+        //Check that exit code is 0, it means the run succeeded
+        Assert.True(exitCode == 0);
+        
+        //Check that the program prints observation with Location 0
+        Assert.Contains("Observation1", output.ToString());
+        Assert.Contains("Observation3", output.ToString());
+        Assert.Contains("Observation5", output.ToString());
+
+        //Check that the program prints users to observation with Location0
+        Assert.Contains("User1", output.ToString());
+        Assert.Contains("User3", output.ToString());
+        Assert.Contains("User5", output.ToString());
+
+        //Check that the program prints Location0
+        Assert.Contains("Location0",output.ToString());
+
+        //Check that observations without Location0 is not printed
+        Assert.DoesNotContain("Observation2",output.ToString());
+        Assert.DoesNotContain("Observation4",output.ToString());
+
+        //Check that the users to observations without Location0
+        Assert.DoesNotContain("User2",output.ToString());
+        Assert.DoesNotContain("User4",output.ToString());
+
+        //Check that the other locations are not printed
+        Assert.DoesNotContain("Location2",output.ToString());
+        Assert.DoesNotContain("Location4",output.ToString());
+
+       
+        
+    }
+
+    [Fact]
+    public async Task observationsWithNoSuchLocation()
+    //Trying to get observations where no one has this location results in a message that says so
+    {
+        //Arrange
+        //Reset all databases 
+        HelpFunction.resetDatabases();
+
+        //Make HTTP client
+        HttpClient client = _fixture.CreateClient(); 
+
+        //Make stringwriter so we can read the output of the program
+        var output = new StringWriter();
+        Console.SetOut(output);
+
+        //Make location command to filter by Location0
+        var exitCode = CLIapp.CLIapp.buildRoot(client,new string[]{"location", "TestLocation"});
+
+        //Assert
+        //Check that exit code is 0, it means the run succeeded
+        Assert.True(exitCode == 0);
+
+        //Check that no observations with this location is printed correctly
+        Assert.Contains("There exists no observation with this location", output.ToString());
+    }
+
 }
 
