@@ -71,7 +71,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         }
         author.XP += 10; //10xp for creating observation
 
-        var taxon = _context.Taxons.Find(taxonId);
+        var taxon = GetTaxonById(taxonId);
         
         //Create new observation and add it to the database
         var observation = new Observation
@@ -140,7 +140,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         }
         
         //Able to add taxon to proposal -> No longer default Årefodede
-        var taxon = _context.Taxons.Find(observation.TaxonId);
+        var taxon = GetTaxonById(observation.TaxonId);
 
         author.XP += 5;
         //Create new proposal and add it to the database
@@ -159,7 +159,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         }
 
         //Adding taxons to propose
-        public Taxon? GetTaxonById(int id)
+        public Taxon? GetTaxonById(int? id)
         {
             return _context.Taxons.Find(id);
         }
