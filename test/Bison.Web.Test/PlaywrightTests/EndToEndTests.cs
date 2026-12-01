@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Diagnostics.CodeAnalysis;
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
+using PlaywrightTests;
 namespace PlayWrightTests;
 
 [Parallelizable(ParallelScope.Self)]
@@ -11,12 +11,14 @@ namespace PlayWrightTests;
 public class EndToEndTests : PageTest
 {
     private Process _serverProcess;
+    private string _dbPath = "";
     private string _email;
 
     [SetUp]
     public async Task Init()
     {
-        _serverProcess = await MyEndToEndUtil.StartServer();
+        _dbPath = Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid():N}.db");
+        _serverProcess = await MyEndToEndUtil.StartServer(_dbPath);
         _email = $"test_{Guid.NewGuid():N}@example.com"; // Fix!!
     }
 
@@ -25,25 +27,42 @@ public class EndToEndTests : PageTest
     {
         _serverProcess?.Kill();
         _serverProcess?.Dispose();
+        File.Delete(_dbPath); 
     }
 
     [Test]
     public async Task RegisterNewUser()
     {
-        // Opens page
-        await Page.GotoAsync("http://localhost:5273/Identity/Account/Register");
+        // Navigation: Opens Register page
+        await Page.GotoAsync($"{MyEndToEndUtil.BaseURL}/Identity/Account/Register");    // Same as: "http://localhost:5273/Identity/Account/Register"
 
         // Register with email and password
-        await Page.GetByPlaceholder("name@example.com").FillAsync(_email);
-        await Page.GetByPlaceholder("Password", new() {Exact = true }).FillAsync("test123");
-        await Page.GetByPlaceholder("Confirm Password").FillAsync("test123");
+        await Page.GetByLabel("Email").FillAsync(_email);
+        await Page.GetByLabel("Password", new() {Exact = true }).FillAsync("test123");
+        await Page.GetByLabel("Confirm Password").FillAsync("test123");
 
         // Press register button
         await Page.GetByRole(AriaRole.Button, new() { Name = "Register" }).ClickAsync();
 
+        // After registering the user is logged in and is sent to the public timeline
+        await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/");
+
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = $"Logout [{_email}]" })).ToBeVisibleAsync();
+    }
+
+    /*
+     [Test]
+    public async Task LoggedInUserCanPostAnObservation()
+    {
+        await Page.GotoAsync("http://localhost:5273");
+        await Page.GetByLabel("Email").FillAsync(_email);
+
+        // .. register, go to/SubmitObservation, fill in by Label and so on...
+
+
         // Expects the URL to contain intro.
         await Expect(Page).ToHaveURLAsync(new Regex("./Public"));
         
-    }
+    }*/
 
 }
