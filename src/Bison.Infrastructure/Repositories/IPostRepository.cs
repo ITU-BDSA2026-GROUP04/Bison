@@ -10,10 +10,8 @@ public interface IPostRepository
 
     IEnumerable<Observation> GetAllObservations(int page = 1);
 
-    IEnumerable<Taxon> GetAllTaxons()
-    {
-        return _context.Taxons.OrderBy(t => t.VernacularName).ToList();
-    }
+    IEnumerable<Taxon> GetAllTaxons();
+  
     
     // Task GetObservations(int page = 1); //Consider using Observation instead of T 
     // Task GetObservationsFromAuthor(string author, int page = 1);

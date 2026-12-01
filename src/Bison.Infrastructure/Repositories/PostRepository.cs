@@ -2,6 +2,7 @@
 //This is the repository layer, which is responsible for interacting with the database and returning data to the service layer.
 //This is the only class where we should use to update the database.
 //using Microsoft.AspNetCore.DataProtection.XmlEncryption;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.EntityFrameworkCore;
 using Models;
 
@@ -141,7 +142,6 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         //Able to add taxon to proposal -> No longer default Årefodede
         var taxon = _context.Taxons.Find(observation.TaxonId);
 
-
         //Create new proposal and add it to the database
         var proposal = new Proposal
         {
@@ -155,7 +155,19 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         //Add the proposal to the database and save changes
         _context.Proposals.Add(proposal);
         _context.SaveChanges();
-    }
+        }
+
+        //Adding taxons to propose
+        public Taxon? GetTaxonById(int id)
+        {
+            return _context.Taxons.Find(id);
+        }
+
+        public IEnumerable<Taxon> GetAllTaxons()
+        {
+            return _context.Taxons.OrderBy(t => t.VernacularName).ToList();
+        }
+
 
 public Post? GetById(int id)
 {
