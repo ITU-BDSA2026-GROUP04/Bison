@@ -2,6 +2,7 @@
 //This is the repository layer, which is responsible for interacting with the database and returning data to the service layer.
 //This is the only class where we should use to update the database.
 //using Microsoft.AspNetCore.DataProtection.XmlEncryption;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.EntityFrameworkCore;
 using Models;
 
@@ -122,7 +123,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
 
 
     //New proposal creation feature
-    public void createProposal(int observationId, string text, string authorName)
+    public void createProposal(int observationId, string text, string authorName, int taxonId)
     {
         //Find author by name in the database, if not found, throw an exception
         var author = _context.Authors.FirstOrDefault(a => a.UserName == authorName || a.Email == authorName);
@@ -138,6 +139,9 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
             throw new Exception($"Observation: '{observationId}' not found."); //Obsrvation instead of post, since comments are only for observations
         }
         
+        //Able to add taxon to proposal -> No longer default Årefodede
+        var taxon = _context.Taxons.Find(observation.TaxonId);
+
         author.XP += 5;
         //Create new proposal and add it to the database
         var proposal = new Proposal
@@ -145,28 +149,41 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
             Text = text,
             Author = author,
             Observation = observation,
+            Taxon = taxon,
             TimeStamp = DateTime.UtcNow
         };
 
         //Add the proposal to the database and save changes
         _context.Proposals.Add(proposal);
         _context.SaveChanges();
-    }
+        }
+
+        //Adding taxons to propose
+        public Taxon? GetTaxonById(int id)
+        {
+            return _context.Taxons.Find(id);
+        }
+
+        public IEnumerable<Taxon> GetAllTaxons()
+        {
+            return _context.Taxons
+            .Where(t => t.VernacularName != null && t.VernacularName.Trim() != "")
+            .OrderBy(t => t.VernacularName).ToList();
+        }
+
 
 public Post? GetById(int id)
 {
     return _context.Observations
         .Include(p => p.Author)
+        .Include(p => p.Taxon)
         .Include(p => p.Comments)
             .ThenInclude(c => c.Author)
         .Include(p => p.Proposals)
             .ThenInclude(pr => pr.Author)
+        .Include(p => p.Proposals)
+            .ThenInclude(pr => pr.Taxon)
         .FirstOrDefault(p => p.PostId == id);
-}
-
-public Taxon? GetTaxonById(int id)
-{
-    return _context.Taxons.Find(id);
 }
 
 public IEnumerable<Observation> GetAllObservations(int page = 1){
