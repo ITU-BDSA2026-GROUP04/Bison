@@ -13,8 +13,8 @@ public static class MyEndToEndUtil
         process.StartInfo.FileName = "dotnet";
         process.StartInfo.Arguments = $"run --project src/Bison.Web --urls {BaseURL}";    // Tells dotnet what to run
         process.StartInfo.UseShellExecute = false;
-        process.StartInfo.WorkingDirectory = "../../../";              // If test folders are adjusted, this needs to be adjusted to reach repo root
-        process.StartInfo.Environment["BISONDBPATH"] = dbPath;
+        process.StartInfo.WorkingDirectory = "../../../../../../";              // If test folders are adjusted, this needs to be adjusted to reach repo root
+        process.StartInfo.Environment["BISONDBPATH"] = dbPath; 
         process.Start();
 
         await WaitForServerIsUp();
