@@ -9,6 +9,11 @@ public interface IPostRepository
     IEnumerable<Observation> GetByAuthor(string author, int page = 1);
 
     IEnumerable<Observation> GetAllObservations(int page = 1);
+
+    IEnumerable<Taxon> GetAllTaxons()
+    {
+        return _context.Taxons.OrderBy(t => t.VernacularName).ToList();
+    }
     
     // Task GetObservations(int page = 1); //Consider using Observation instead of T 
     // Task GetObservationsFromAuthor(string author, int page = 1);
@@ -22,7 +27,7 @@ public interface IPostRepository
     //Added creation method for future observation, comment and proposal creation
     void createObservation(string text, string authorName, int taxonId, string? imageURL = null);
     void createComment(int postId, string text, string authorName); //Or observationId instead of postId?
-    void createProposal(int postId, string text, string authorName); //Or observationId instead of postId?
+    void createProposal(int postId, string text, string authorName, int taxonId); //Or observationId instead of postId?
 
     //Task<int> ObservationAsync(ObservationDTO dto); //DTO for new observation creation
 }
