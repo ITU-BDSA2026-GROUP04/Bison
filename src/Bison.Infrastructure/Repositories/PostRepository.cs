@@ -161,10 +161,13 @@ public Post? GetById(int id)
 {
     return _context.Observations
         .Include(p => p.Author)
+        .Include(p => p.Taxon)
         .Include(p => p.Comments)
             .ThenInclude(c => c.Author)
         .Include(p => p.Proposals)
             .ThenInclude(pr => pr.Author)
+        .Include(p => p.Proposals)
+            .ThenInclude(pr => pr.Taxon)
         .FirstOrDefault(p => p.PostId == id);
 }
 
