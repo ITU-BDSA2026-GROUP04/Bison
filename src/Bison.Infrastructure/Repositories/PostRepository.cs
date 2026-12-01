@@ -123,7 +123,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
 
 
     //New proposal creation feature
-    public void createProposal(int observationId, string text, string authorName)
+    public void createProposal(int observationId, string text, string authorName, int taxonId)
     {
         //Find author by name in the database, if not found, throw an exception
         var author = _context.Authors.FirstOrDefault(a => a.UserName == authorName || a.Email == authorName);
@@ -181,11 +181,6 @@ public Post? GetById(int id)
         .Include(p => p.Proposals)
             .ThenInclude(pr => pr.Taxon)
         .FirstOrDefault(p => p.PostId == id);
-}
-
-public Taxon? GetTaxonById(int id)
-{
-    return _context.Taxons.Find(id);
 }
 
 public IEnumerable<Observation> GetAllObservations(int page = 1){
