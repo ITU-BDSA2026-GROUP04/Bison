@@ -25,7 +25,7 @@ module FilterWrapper {
 
 module Models {
   function FilterBy(root: Taxon, obs: seq<Observation>): seq<Observation>
-    ensures forall o: Observation {:trigger o in FilterBy(root, obs)} {:trigger o.getTaxon()} {:trigger o in obs} :: o in obs && o.getTaxon().isSubTaxon(root) ==> o in FilterBy(root, obs)
+    ensures forall o: Observation {:trigger o in FilterBy(root, obs)} {:trigger o.getTaxon()} {:trigger o in obs} :: o in obs && (o.getTaxon().isSubTaxon(root) || o.getTaxon() == root) ==> o in FilterBy(root, obs)
     ensures forall o: Observation {:trigger o.getTaxon()} {:trigger o in obs} {:trigger o in FilterBy(root, obs)} :: (o in FilterBy(root, obs) ==> o in obs) && (o in FilterBy(root, obs) ==> o.getTaxon().isSubTaxon(root) || o.getTaxon() == root)
     decreases |obs|
   {
