@@ -17,6 +17,7 @@ public interface IObservationService
     public ObservationDetailViewModel GetObservationDetailsById(int id, int page = 1);
 
     public List<ObservationViewModel> GetFilteredObservations(int taxonId, int page = 1);
+    public string GetTaxonName(int id);
 
     public List<Taxon> GetAllTaxons();
 
@@ -85,6 +86,11 @@ public class ObservationService : IObservationService
             result.Add(new ObservationViewModel(ob.Author.UserName,ob.Text,ob.TimeStamp.ToString(), ob.Taxon, ob.TaxonId, ob.ImageURL, ob.Author.Level, ob.PostId));
         }
         return result;
+    }
+
+     public string GetTaxonName(int id)
+    {
+        return _repository.GetTaxonById(id).VernacularName;
     }
 
     public List<Taxon> GetAllTaxons()
