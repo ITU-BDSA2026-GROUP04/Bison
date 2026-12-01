@@ -200,7 +200,7 @@ public class PostRepositoryIntegrationTest : IDisposable
         _context.SaveChanges();
 
         //Act
-        repository.createProposal(1,text,authorName);
+        repository.createProposal(1,text,authorName,1);
 
         var observations = repository.GetAllObservations(1);
         var observation = observations.ElementAt(0);
@@ -684,20 +684,20 @@ public class PostRepositoryIntegrationTest : IDisposable
         var repository = new PostRepository(_context);
 
         //make observation and author that proposal uses
-        _context.Observations.AddRange(
+        _context.Observations.Add(
             new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"}, 
                               Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "TESTID1"}, Text = "Test observation1", 
                               TimeStamp = DateTime.Parse("2021-08-01 08:30:00")}
         );
 
-        _context.Authors.AddRange(
+        _context.Authors.Add(
             new Author { Id = 2, UserName = "Test proposal author"}
         );
 
         _context.SaveChanges();
 
         //Act
-        repository.createProposal(1,text,authorName);
+        repository.createProposal(1,text,authorName,1);
 
         var observations = repository.GetAllObservations(1);
         var observation = observations.ElementAt(0);
