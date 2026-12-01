@@ -18,10 +18,12 @@ public interface IObservationService
 
     public List<ObservationViewModel> GetFilteredObservations(int taxonId, int page = 1);
 
+    public List<Taxon> GetAllTaxons();
+
     //For creating observations, comments and proposals
     public void createObservation(string text, string authorName, int taxonId, string? imageURL = null);
-    public void createComment(int postId, string text, string authorName); //Or observationId instead of postId?
-    public void createProposal(int postId, string text, string authorName); //Or observationId instead of postId?
+    public void createComment(int postId, string text, string authorName); 
+    public void createProposal(int postId, string text, string authorName); 
 
 }
 public class ObservationService : IObservationService
@@ -85,6 +87,11 @@ public class ObservationService : IObservationService
         return result;
     }
 
+    public List<Taxon> GetAllTaxons()
+    {
+        return _repository.GetAllTaxons().ToList();
+    }
+
     //For creating observations, comments and proposals
     public void createObservation(string text, string authorName, int taxonId, string? imageURL = null)
     {
@@ -96,9 +103,9 @@ public class ObservationService : IObservationService
         _repository.createComment(postId, text, authorName);
     }
 
-    public void createProposal(int postId, string text, string authorName)
+    public void createProposal(int postId, string text, string authorName, int taxonId)
     {
-        _repository.createProposal(postId, text, authorName);
+        _repository.createProposal(postId, text, authorName, taxonId);
     }
 
 
