@@ -13,13 +13,13 @@ public class PublicModel : PageModel
 
     //Bind properties to connect HTML form inputs with PageModel 
     [BindProperty]
-    public string Text {get; set; } = string.Empty;
+    public string Text {get; set;} = string.Empty;
 
     [BindProperty]
     public string? ImageURL{get; set; }
     
     [BindProperty]
-    public int TaxonId{get; set;} = 1;
+    public int TaxonId {get; set;} 
 
 
     public PublicModel(IObservationService service)
