@@ -310,7 +310,88 @@ public class PostRepositoryIntegrationTest : IDisposable
 
         
         //test comments to observation 3
-        Assert.Empty(observation3.Comments); //amount of comments should be 2
+        Assert.Empty(observation3.Comments); //amount of comments should be 0
+
+    }
+
+    [Fact]
+    public void correctProposalsAreRetrieved()
+    {   
+        //Arrange
+        //Make observations and different proposals on the observations
+        _context.Observations.AddRange(
+            new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"}, 
+                              Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "TESTID1"}, Text = "Test observation1", 
+                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")},
+            new Observation { PostId = 2, Author = new Author{UserName = "Test Username2"}, 
+                              Taxon = new Taxon{TaxonId = 2, dwc_TaxonID = "TESTID2"}, Text = "Test observation2", 
+                              TimeStamp = DateTime.Parse("2022-08-01 08:30:00")},
+            new Observation { PostId = 3, Author = new Author{UserName = "Test Username3"}, 
+                              Taxon = new Taxon{TaxonId = 3, dwc_TaxonID = "TESTID3"}, Text = "Test observation3", 
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")});
+
+        _context.Proposals.AddRange(
+           
+        new Proposal { PostId = 4, ObservationId = 1, Author = new Author{UserName = "Test Username4"}, 
+                            Text = "Test proposal 1", Taxon = new Taxon{TaxonId = 4, dwc_TaxonID = "TaxonId4"},
+                            TimeStamp = DateTime.Parse("2023-08-01 08:30:00")},
+        new Proposal { PostId = 5, ObservationId = 2, Author = new Author{UserName = "Test Username5"}, 
+                            Text = "Test proposal 2", Taxon = new Taxon{TaxonId = 5, dwc_TaxonID = "TaxonId5"},
+                            TimeStamp = DateTime.Parse("2023-08-01 09:30:00")},
+        new Proposal { PostId = 6, ObservationId = 1, Author = new Author{UserName = "Test Username6"}, 
+                            Text = "Test proposal 3", Taxon = new Taxon{TaxonId = 6, dwc_TaxonID = "TaxonId6"},
+                            TimeStamp = DateTime.Parse("2023-08-01 10:30:00")});
+        
+        _context.SaveChanges();
+
+        var repository = new PostRepository(_context);
+
+        //Act
+        var observations = repository.GetAllObservations();
+        var observation1 = observations.ElementAt(0);
+        var firstProposalTo1 = observation1.Proposals.ElementAt(0);
+        var secondProposalTo1 = observation1.Proposals.ElementAt(1);
+
+        var observation2 = observations.ElementAt(1);
+        var ProposalTo2 = observation2.Proposals.ElementAt(0);
+
+        var observation3 = observations.ElementAt(2);
+
+        //Assert
+
+        //test proposals to observation 1
+        //First proposal
+        Assert.Equal(2,observation1.Proposals.Count()); //amount of proposals should be 2
+        Assert.Equal(1,firstProposalTo1.ObservationId);
+        Assert.Equal(4,firstProposalTo1.PostId);
+        Assert.Equal("Test proposal 1",firstProposalTo1.Text);
+        Assert.Equal("Test Username4",firstProposalTo1.Author.UserName);
+        Assert.Equal(4,firstProposalTo1.Taxon.TaxonId);
+        Assert.Equal("TaxonId4",firstProposalTo1.Taxon.dwc_TaxonID);
+        Assert.Equal(DateTime.Parse("2023-08-01 08:30:00"),firstProposalTo1.TimeStamp);
+
+        //Second proposal
+        Assert.Equal(1,secondProposalTo1.ObservationId);
+        Assert.Equal(6,secondProposalTo1.PostId);
+        Assert.Equal("Test proposal 3",secondProposalTo1.Text);
+        Assert.Equal("Test Username6",secondProposalTo1.Author.UserName);
+        Assert.Equal(6,secondProposalTo1.Taxon.TaxonId);
+        Assert.Equal("TaxonId6",secondProposalTo1.Taxon.dwc_TaxonID);
+        Assert.Equal(DateTime.Parse("2023-08-01 10:30:00"),secondProposalTo1.TimeStamp);
+
+        //Test proposal to observation 2
+        Assert.Equal(2,observation1.Proposals.Count()); //amount of proposals should be 2
+        Assert.Equal(2,ProposalTo2.ObservationId);
+        Assert.Equal(5,ProposalTo2.PostId);
+        Assert.Equal("Test proposal 2",ProposalTo2.Text);
+        Assert.Equal("Test Username5",ProposalTo2.Author.UserName);
+        Assert.Equal(5,ProposalTo2.Taxon.TaxonId);
+        Assert.Equal("TaxonId5",ProposalTo2.Taxon.dwc_TaxonID);
+        Assert.Equal(DateTime.Parse("2023-08-01 09:30:00"),ProposalTo2.TimeStamp);
+
+        
+        //test proposals to observation 3
+        Assert.Empty(observation3.Comments); //amount of proposals should be 0
 
     }
 
