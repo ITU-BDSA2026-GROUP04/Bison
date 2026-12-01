@@ -9,5 +9,5 @@ public class Post
     public Author Author { get; set; }
 
     public int? TaxonId {get; set;}
-    public Taxon Taxon{get;set;}
+    public Taxon? Taxon{get;set;}
 }
