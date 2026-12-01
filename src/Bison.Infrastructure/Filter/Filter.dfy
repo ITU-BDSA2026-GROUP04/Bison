@@ -15,7 +15,12 @@ module Models{
     function FilterBy(root: Taxon, obs: seq<Observation>): seq<Observation>
     decreases |obs|
     
-    ensures forall o :: o in obs && o.getTaxon().isSubTaxon(root) ==> o in FilterBy(root,obs)
+    //ensure that all observations with the root or subtaxon to root is in the filtered observations
+    //Nothing that should be included gets left out
+    ensures forall o :: o in obs && (o.getTaxon().isSubTaxon(root) || o.getTaxon() == root) ==> o in FilterBy(root,obs)
+    
+    //Ensure that all observations in Filterby comes from obs and is either the root or a subtaxon to the root
+    //Nothing unwanted gets icluded
     ensures forall o :: o in FilterBy(root,obs) ==> o in obs && (o.getTaxon().isSubTaxon(root) || o.getTaxon() == root)
     
     {
