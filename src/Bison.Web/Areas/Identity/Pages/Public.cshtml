@@ -20,10 +20,11 @@
                 <input type="text" asp-for="ImageURL" placeholder="Add optional Image URL" />
                 <select asp-for="TaxonId" required>
                     <option value="">Select a taxon</option>
-                    @foreach (var taxon in Model.Taxons)
+                    @foreach (var taxon in Model.Taxons.Where(t => !string.IsNullOrEmpty(t.VernacularName) ))//|| !string.IsNullOrWhiteSpace(t.ScientificName)
                     {
                         <option value="@taxon.TaxonId">@taxon.VernacularName</option>
                     }
+                    
                 </select>
                 <input type="submit" value="Share">
             </form>

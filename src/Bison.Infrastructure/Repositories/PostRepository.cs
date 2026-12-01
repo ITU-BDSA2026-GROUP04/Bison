@@ -165,7 +165,9 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
 
         public IEnumerable<Taxon> GetAllTaxons()
         {
-            return _context.Taxons.OrderBy(t => t.VernacularName).ToList();
+            return _context.Taxons
+            .Where(t => t.VernacularName != null && t.VernacularName.Trim() != "")
+            .OrderBy(t => t.VernacularName).ToList();
         }
 
 
