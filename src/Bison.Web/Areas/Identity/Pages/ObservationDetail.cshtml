@@ -1,5 +1,6 @@
 @page "/ob/{id}"
 @using System.Data.Common
+
 @model Bison.Web.Pages.ObservationDetailModel
 @{
     ViewData["Title"] = "Model";
@@ -86,6 +87,13 @@
                 <h4>Add proposal</h4>
                 <form method="post" asp-page-handler="Proposal" asp-route-id="@RouteData.Values["id"]">
                     <input type="text" asp-for="proposal" placeholder="Proposals..." required />
+                    <select asp-for= "ProposalTaxonId" required>
+                        <option value="">Select a taxon</option>
+                        @foreach (var taxon in Model.Taxons)
+                                {
+                                    <option value="@taxon.TaxonId">@taxon.VernacularName </option>
+                                }
+                    </select>
                     <input type="submit" value="Propose" />
                 </form>
             </div>
