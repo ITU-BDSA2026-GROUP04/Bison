@@ -32,7 +32,7 @@ jobs:
       run: dotnet build bison.sln --no-restore
 
     - name: Install Playwright browsers
-      run: pwsh test/Bison.Web.Test/PlaywrightTests/bin/Debug/net8.0/playwright.ps1 install -with-deps
+      run: pwsh test/Bison.Web.Test/PlaywrightTests/bin/Debug/net8.0/playwright.ps1 install --with-deps
       
     - name: Test
       run: dotnet test bison.sln --no-build --verbosity normal
