@@ -35,7 +35,7 @@
                         <strong>
                             <a href="/obs/@obs.Author">@obs.Author</a> <small>(@obs.Level)</small>
                         </strong>
-                        @obs.Message
+                        <a href="/ob/@obs.PostId" class="ob-link">@obs.Message</a>
 
                         @if(!string.IsNullOrEmpty(obs.ImageURL))
                         {

@@ -136,6 +136,7 @@ div.page ul.observations li {
   -moz-border-radius: 5px;
   -webkit-border-radius: 5px;
   min-height: 48px;
+  position: relative;
 }
 
 div.page ul.observations p {
@@ -150,6 +151,11 @@ div.page ul.observations li img {
 div.page ul.observations li small {
   font-size: 0.9em;
   color: #888;
+}
+
+div.page ul.observations li a:not(.ob-link) {
+  position: relative;
+  z-index: 1;
 }
 
 div.page div.observationbox {
@@ -286,4 +292,13 @@ ul.nav li a {
 
 ul.nav li a:hover {
     background-color: #8b4949;
+}
+
+.ob-link { color: inherit; text-decoration: none; }
+div.page ul.observations li:hover { background: #E3F4F2; }
+
+.ob-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }

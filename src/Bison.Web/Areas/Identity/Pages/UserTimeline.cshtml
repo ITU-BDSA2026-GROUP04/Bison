@@ -19,7 +19,7 @@
                         <strong>
                             <a href="/@ob.Author">@ob.Author</a> <small>(@ob.Level)</small>
                         </strong>
-                        @ob.Message
+                        <a href="/ob/@ob.PostId" class="ob-link">@ob.Message</a>
 
                         @if(!string.IsNullOrEmpty(ob.ImageURL))
                         {

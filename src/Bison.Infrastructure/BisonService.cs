@@ -5,7 +5,7 @@ using Bison.Infrastructure.Repositories;
 using Microsoft.VisualBasic;
 
 namespace Bison.Infrastructure.Services;
-public record ObservationViewModel(string Author, string Message, string Timestamp, Taxon Taxon, int? TaxonId, string? ImageURL, string Level);
+public record ObservationViewModel(string Author, string Message, string Timestamp, Taxon Taxon, int? TaxonId, string? ImageURL, string Level, int PostId);
 
 //public record Comment(string Author, string Message, string Timestamp); Obsolete, now using the Comment class from the Post.cs model instead of a separate record.
 public record ObservationDetailViewModel(string Author, string Message, string Timestamp, List<Comment> Comment, List<Proposal> Proposals, string? ImageURL = null, string Level = "");
@@ -35,14 +35,14 @@ public class ObservationService : IObservationService
     public List<ObservationViewModel> GetObservations(int page = 1)
     {
         return _repository.GetAllObservations(page)
-            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level)).ToList();
+            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level, p.PostId)).ToList();
     }
 
 
     public List<ObservationViewModel> GetObservationsFromAuthor(string author, int page = 1)
     {
         return _repository.GetByAuthor(author, page)
-            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level)).ToList();
+            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level, p.PostId)).ToList();
     }
 
     public ObservationDetailViewModel GetObservationDetailsById(int id, int page = 1)
@@ -80,7 +80,7 @@ public class ObservationService : IObservationService
        var result = new List<ObservationViewModel> ();
        foreach(var ob in filteredObservations)
         {
-            result.Add(new ObservationViewModel(ob.Author.UserName,ob.Text,ob.TimeStamp.ToString(), ob.Taxon, ob.TaxonId, ob.ImageURL, ob.Author.Level));
+            result.Add(new ObservationViewModel(ob.Author.UserName,ob.Text,ob.TimeStamp.ToString(), ob.Taxon, ob.TaxonId, ob.ImageURL, ob.Author.Level, ob.PostId));
         }
         return result;
     }
