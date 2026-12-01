@@ -23,7 +23,7 @@ public interface IObservationService
     //For creating observations, comments and proposals
     public void createObservation(string text, string authorName, int taxonId, string? imageURL = null);
     public void createComment(int postId, string text, string authorName); 
-    public void createProposal(int postId, string text, string authorName); 
+    public void createProposal(int postId, string text, string authorName, int taxonId); 
 
 }
 public class ObservationService : IObservationService

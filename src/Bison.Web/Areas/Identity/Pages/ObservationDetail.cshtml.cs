@@ -16,6 +16,9 @@ public class ObservationDetailModel : PageModel
     [BindProperty]
     public string proposal {get; set;} = string.Empty; //the proposal text
 
+    [BindProperty]
+    public int ProposalTaxonId {get; set;} //taxon id for proposal, so able to select in dropdown
+
     public ObservationDetailModel(IObservationService service)
     {
         _service = service;
@@ -46,7 +49,7 @@ public class ObservationDetailModel : PageModel
         {
             return RedirectToPage(new {id});
         }
-        _service.createProposal(id, proposal, User.Identity.Name!);
+        _service.createProposal(id, proposal, User.Identity.Name!, ProposalTaxonId);
         return RedirectToPage(new {id});
     }
 
