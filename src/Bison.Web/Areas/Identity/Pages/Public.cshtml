@@ -18,7 +18,14 @@
             <form method="post">
                 <input style="float: left" type="text" asp-for="Text" required>
                 <input type="text" asp-for="ImageURL" placeholder="Add optional Image URL" />
-                <input type="hidden" asp-for="TaxonId" value="1" />
+                <select asp-for="TaxonId" required>
+                    <option value="">Select a taxon</option>
+                    @foreach (var taxon in Model.Taxons.Where(t => !string.IsNullOrEmpty(t.VernacularName) ))//|| !string.IsNullOrWhiteSpace(t.ScientificName)
+                    {
+                        <option value="@taxon.TaxonId">@taxon.VernacularName</option>
+                    }
+                    
+                </select>
                 <input type="submit" value="Share">
             </form>
         </div>
