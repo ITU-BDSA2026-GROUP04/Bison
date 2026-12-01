@@ -1,4 +1,4 @@
-
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -10,6 +10,12 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Infrastructure", "src\Bison.Infrastructure\Bison.Infrastructure.csproj", "{B2222222-2222-2222-2222-222222222222}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Web", "src\Bison.Web\Bison.Web.csproj", "{C3333333-3333-3333-3333-333333333333}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{7CABB591-A100-4C95-9E2C-75EBB04FDB2C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Bison.Web.Test", "Bison.Web.Test", "{AC8E4711-BD73-46E0-98A8-3684B70AD001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlaywrightTests", "test\Bison.Web.Test\PlaywrightTests\PlaywrightTests.csproj", "{F68DA5F6-9720-4793-90E9-B98839F6FD27}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -32,10 +38,16 @@ Global
 		{C3333333-3333-3333-3333-333333333333}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C3333333-3333-3333-3333-333333333333}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C3333333-3333-3333-3333-333333333333}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F68DA5F6-9720-4793-90E9-B98839F6FD27}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F68DA5F6-9720-4793-90E9-B98839F6FD27}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F68DA5F6-9720-4793-90E9-B98839F6FD27}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F68DA5F6-9720-4793-90E9-B98839F6FD27}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{A1111111-1111-1111-1111-111111111111} = {28359653-8F3C-48C9-AD49-90039045A893}
 		{B2222222-2222-2222-2222-222222222222} = {28359653-8F3C-48C9-AD49-90039045A893}
 		{C3333333-3333-3333-3333-333333333333} = {28359653-8F3C-48C9-AD49-90039045A893}
+		{AC8E4711-BD73-46E0-98A8-3684B70AD001} = {7CABB591-A100-4C95-9E2C-75EBB04FDB2C}
+		{F68DA5F6-9720-4793-90E9-B98839F6FD27} = {AC8E4711-BD73-46E0-98A8-3684B70AD001}
 	EndGlobalSection
 EndGlobal
