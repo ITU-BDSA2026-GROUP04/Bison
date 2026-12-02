@@ -6,8 +6,6 @@ using Microsoft.VisualBasic;
 
 namespace Bison.Infrastructure.Services;
 public record ObservationViewModel(string Author, string Message, string Timestamp, Taxon Taxon, int? TaxonId, string? ImageURL, string Level, int PostId);
-
-//public record Comment(string Author, string Message, string Timestamp); Obsolete, now using the Comment class from the Post.cs model instead of a separate record.
 public record ObservationDetailViewModel(string Author, string Message, string Timestamp, List<Comment> Comment, List<Proposal> Proposals, string? ImageURL = null, string Level = "");
 
 public interface IObservationService
@@ -57,7 +55,7 @@ public class ObservationService : IObservationService
         var comments = (post as Observation)?.Comments?.ToList() ?? new List<Comment>(); //if this post is an Observation, get its comments, otherwise return an empty list.
         var proposals = (post as Observation)?.Proposals?.ToList() ?? new List<Proposal>(); 
             return new ObservationDetailViewModel(
-                post.Author.UserName, post.Text, post.TimeStamp.ToString("dd/MM/yyyy HH:mm"), comments, proposals, observation?.ImageURL, post.Author.Level);
+                post.Author.UserName, post.Text, post.TimeStamp.ToString("dd/MM/yyyy HH:mm:ss"), comments, proposals, observation?.ImageURL, post.Author.Level);
     }
 
     public List<ObservationViewModel> GetFilteredObservations(int taxonId, int page = 1)
@@ -116,18 +114,5 @@ public class ObservationService : IObservationService
 
 
 }
-
-
-
-    //Obsolete, now using DateTime.ToString() instead of converting to string manually.
-
-    // public static string UnixTimeStampToDateTimeString(double unixTimeStamp)
-    // {
-    //     // Unix timestamp is seconds past epoch
-    //     DateTime dateTime = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
-    //     dateTime = dateTime.AddSeconds(unixTimeStamp);
-    //     //using invariantculture, so it says ':' on the page instead of '.'
-    //     return dateTime.ToString("MM/dd/yy H:mm:ss", CultureInfo.InvariantCulture); 
-    // } 
     
 
