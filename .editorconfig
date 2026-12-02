@@ -1,0 +1,17 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+csharp_new_line_before_open_brace = all
+csharp_space_after_keywords_in_control_flow_statements = true
+csharp_space_around_binary_operators = before_and_after
+
+[*.{csproj,props,targets,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# This file is generated from Dafny.
+[src/Bison.Infrastructure/Filter/FilterWrapper.cs]
+generated_code = true
