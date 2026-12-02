@@ -509,4 +509,117 @@ public class BisonServiceIntegrationTest : IDisposable
         Assert.Same(t6,observation5.Taxon);
     }
 
+    [Fact]
+    public void GetFilteredObservations_returnsEmptyListIfTaxonIsNull()
+    //Test that the correct observations gets returned when filtering by a taxon
+    {
+        //Arrange
+        var service = new ObservationService(new PostRepository(_context));
+        
+        //Act
+        var observations = service.GetFilteredObservations(1);
+
+        //Check that three observations get returned
+        Assert.Empty(observations);
+    }
+
+    [Fact]
+    public void createObservation_returnsCorrectObservation()
+    {
+        //Arrange
+        var service = new ObservationService(new PostRepository(_context));
+
+        var text = "observation";
+        var user = "user";
+        var taxonId = 1;
+        var imageURL = "https://fastly.picsum.photos/id/237/200/300.jpg?hmac=TmmQSbShHz9CdQm0NkEjx1Dyh_Y984R9LpNrpvH2D_U";
+        //Act
+        service.createObservation(text,user,taxonId,imageURL);
+
+        var observation = service.GetObservationDetailsById(1);
+
+        //Assert
+        //Check that observation data is correct
+        Assert.Equal(user, observation.Author);
+        Assert.Equal(text, observation.Message);
+        Assert.Empty(observation.Comment);
+        Assert.Empty(observation.Proposals);
+        Assert.Equal("New Birdie", observation.Level);
+        Assert.Equal(imageURL, observation.ImageURL);
+
+    }
+
+    [Fact]
+    public void createComment_storesCorrectComment()
+    //test that createComment stores the correct comment
+    {
+        //Arrange
+
+        //Make observation for the comment
+        var o = new Observation { PostId = 1, Author = new Author{UserName = "user", XP = 10}, 
+                              Text = "Test observation1", 
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
+        
+        var service = new ObservationService(new PostRepository(_context));
+
+        _context.Observations.Add(o);
+        _context.SaveChanges();
+        var text = "comment";
+        var user = "user";
+        var postId = 1;
+        
+        //Act
+        service.createComment(postId, text,user);
+
+        var observation = service.GetObservationDetailsById(1);
+        var comment = observation.Comment.ElementAt(0);
+
+        //Assert
+        //Check that comment data is correct
+        Assert.Equal(2, comment.PostId);
+        Assert.Equal(text, comment.Text);
+        Assert.Equal(1, observation.Comment.Count());
+        Assert.Empty(observation.Proposals);
+        Assert.Equal("New Birdie", comment.Author.Level);
+        Assert.Equal(15, comment.Author.XP);
+
+    }
+
+    [Fact]
+    public void createProposal_storesCorrectProposal()
+    //test that createProposal stores the correct proposal
+    {
+        //Arrange
+
+        //Make observation for the comment
+        var o = new Observation { PostId = 1, Author = new Author{UserName = "user", XP = 10}, 
+                              Text = "Test observation1", 
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
+        
+        var service = new ObservationService(new PostRepository(_context));
+
+        _context.Observations.Add(o);
+        _context.SaveChanges();
+        
+        var text = "comment";
+        var user = "user";
+        var postId = 1;
+        var taxonid = 1;
+        
+        //Act
+        service.createProposal(postId, text,user, taxonid);
+
+        var observation = service.GetObservationDetailsById(1);
+        var proposal = observation.Proposals.ElementAt(0);
+
+        //Assert
+        //Check that comment data is correct
+        Assert.Equal(2, proposal.PostId);
+        Assert.Equal(text, proposal.Text);
+        Assert.Equal(1, observation.Proposals.Count());
+        Assert.Empty(observation.Comment);
+        Assert.Equal("New Birdie", proposal.Author.Level);
+        Assert.Equal(15, proposal.Author.XP);
+
+    }
 }
