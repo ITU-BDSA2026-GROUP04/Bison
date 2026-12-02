@@ -25,8 +25,19 @@ public static class MyEndToEndUtil
     {
         
         using var client = new HttpClient(); 
-        var response = await client.GetAsync(BaseURL);
-        if (response.IsSuccessStatusCode) return;
-    }
+        for (var i = 0; i < 60; i++) 
+        {
+            try {
+                var response = await client.GetAsync(BaseURL);
+                if (response.IsSuccessStatusCode) return;
+            }
+            catch (HttpRequestException)
+            {
+                // Server not listening yet, tries again after the delay below
+            }
+            await Task.Delay(1000);
+        }
+        throw new Exception("Bison did not start within 60 seconds");
 
+    }
 }
