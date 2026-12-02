@@ -292,21 +292,20 @@ var assemblies = [
     "classes": [
       { "name": "Models.Author", "rp": "Bison.Core_Author.html", "cl": 10, "ucl": 7, "cal": 17, "tl": 31, "cb": 8, "tb": 14, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Models.Comment", "rp": "Bison.Core_Comment.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Models.Observation", "rp": "Bison.Core_Observation.html", "cl": 3, "ucl": 3, "cal": 6, "tl": 15, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Models.Observation", "rp": "Bison.Core_Observation.html", "cl": 6, "ucl": 0, "cal": 6, "tl": 15, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Models.Post", "rp": "Bison.Core_Post.html", "cl": 6, "ucl": 1, "cal": 7, "tl": 13, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Models.Proposal", "rp": "Bison.Core_Proposal.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Models.Taxon", "rp": "Bison.Core_Taxon.html", "cl": 3, "ucl": 20, "cal": 23, "tl": 38, "cb": 0, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Models.Taxon", "rp": "Bison.Core_Taxon.html", "cl": 17, "ucl": 0, "cal": 17, "tl": 29, "cb": 4, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
   {
     "name": "Bison.Infrastructure",
     "classes": [
-      { "name": "Bison.Infrastructure.DbInitializer", "rp": "Bison.Infrastructure_DbInitializer.html", "cl": 0, "ucl": 504, "cal": 504, "tl": 531, "cb": 0, "tb": 14, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Bison.Infrastructure.DTOs.PostDto", "rp": "Bison.Infrastructure_PostDto.html", "cl": 0, "ucl": 7, "cal": 7, "tl": 9, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Bison.Infrastructure.Repositories.BisonDBContext", "rp": "Bison.Infrastructure_BisonDBContext.html", "cl": 11, "ucl": 0, "cal": 11, "tl": 26, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Bison.Infrastructure.Repositories.PostRepository", "rp": "Bison.Infrastructure_PostRepository.html", "cl": 101, "ucl": 24, "cal": 125, "tl": 209, "cb": 6, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Bison.Infrastructure.Services.ObservationDetailViewModel", "rp": "Bison.Infrastructure_ObservationDetailViewModel.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 133, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Bison.Infrastructure.Services.ObservationService", "rp": "Bison.Infrastructure_ObservationService.html", "cl": 0, "ucl": 52, "cal": 52, "tl": 133, "cb": 0, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Bison.Infrastructure.Services.ObservationViewModel", "rp": "Bison.Infrastructure_ObservationViewModel.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 133, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Bison.Infrastructure.Repositories.PostRepository", "rp": "Bison.Infrastructure_PostRepository.html", "cl": 109, "ucl": 5, "cal": 114, "tl": 195, "cb": 10, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Bison.Infrastructure.Services.ObservationDetailViewModel", "rp": "Bison.Infrastructure_ObservationDetailViewModel.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 118, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Bison.Infrastructure.Services.ObservationService", "rp": "Bison.Infrastructure_ObservationService.html", "cl": 46, "ucl": 6, "cal": 52, "tl": 118, "cb": 13, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Bison.Infrastructure.Services.ObservationViewModel", "rp": "Bison.Infrastructure_ObservationViewModel.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 118, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
 ];
 
@@ -321,22 +320,16 @@ var riskHotspotMetrics = [
 
 var riskHotspots = [
   {
-    "assembly": "Bison.Infrastructure", "class": "Bison.Infrastructure.Services.ObservationService", "reportPath": "Bison.Infrastructure_ObservationService.html", "methodName": "GetObservationDetailsById(System.Int32,System.Int32)", "methodShortName": "GetObservationDetailsById(...)", "fileIndex": 0, "line": 52,
-    "metrics": [
-      { "value": 272, "exceeded": true },
-      { "value": 16, "exceeded": true },
-    ]},
-  {
-    "assembly": "Bison.Infrastructure", "class": "Bison.Infrastructure.DbInitializer", "reportPath": "Bison.Infrastructure_DbInitializer.html", "methodName": "SeedDatabase(Bison.Infrastructure.Repositories.BisonDBContext)", "methodShortName": "SeedDatabase(...)", "fileIndex": 0, "line": 10,
-    "metrics": [
-      { "value": 210, "exceeded": true },
-      { "value": 14, "exceeded": false },
-    ]},
-  {
     "assembly": "Bison.Core", "class": "Models.Author", "reportPath": "Bison.Core_Author.html", "methodName": "get_NextLevelXP()", "methodShortName": "get_NextLevelXP()", "fileIndex": 0, "line": 24,
     "metrics": [
       { "value": 42, "exceeded": true },
       { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Bison.Infrastructure", "class": "Bison.Infrastructure.Services.ObservationService", "reportPath": "Bison.Infrastructure_ObservationService.html", "methodName": "GetObservationDetailsById(System.Int32,System.Int32)", "methodShortName": "GetObservationDetailsById(...)", "fileIndex": 0, "line": 50,
+    "metrics": [
+      { "value": 16, "exceeded": false },
+      { "value": 16, "exceeded": true },
     ]},
 ];
 
