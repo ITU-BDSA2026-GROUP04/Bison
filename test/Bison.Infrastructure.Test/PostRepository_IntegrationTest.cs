@@ -823,4 +823,66 @@ public class PostRepositoryIntegrationTest : IDisposable
         
     }
 
+    [Fact]
+    public void CreateCommentAuthorIsNull()
+    //test that you cannot create a comment with an author that does not exist
+    {   
+        //Arrange
+        var repository = new PostRepository(_context);
+
+        //Act & Assert
+        var exception = Assert.Throws<Exception>(()=>repository.createComment(1, "comment","author"));
+
+        Assert.Contains("Author: 'author' not found.",exception.Message);
+
+    }
+
+    [Fact]
+    public void CreateComment_ObservationIsNull()
+    //test that you cannot create a comment with an observation that does not exist
+    {   
+        //Arrange
+        _context.Authors.Add(new Author{UserName = "author"});
+        _context.SaveChanges();
+
+        var repository = new PostRepository(_context);
+
+        //Act & Assert
+        var exception = Assert.Throws<Exception>(()=>repository.createComment(1, "comment","author"));
+
+        Assert.Contains("Observation: '1' not found.",exception.Message);
+
+    }
+
+    [Fact]
+    public void CreateProposal_AuthorIsNull()
+    //test that you cannot create a comment with an author that does not exist
+    {   
+        //Arrange
+        var repository = new PostRepository(_context);
+
+        //Act & Assert
+        var exception = Assert.Throws<Exception>(()=>repository.createProposal(1, "comment","author",1));
+
+        Assert.Contains("Author: 'author' not found.",exception.Message);
+
+    }
+
+    [Fact]
+    public void CreateProposal_ObservationIsNull()
+    //test that you cannot create a proposal with an observation that does not exist
+    {   
+        //Arrange
+        _context.Authors.Add(new Author{UserName = "author"});
+        _context.SaveChanges();
+
+        var repository = new PostRepository(_context);
+
+        //Act & Assert
+        var exception = Assert.Throws<Exception>(()=>repository.createProposal(1, "comment","author",1));
+
+        Assert.Contains("Observation: '1' not found.",exception.Message);
+
+    }
+
 }
