@@ -114,10 +114,7 @@ public class ObservationService : IObservationService
         _repository.createProposal(postId, text, authorName, taxonId);
     }
 
-
 }
-
-
 
     //Obsolete, now using DateTime.ToString() instead of converting to string manually.
 
@@ -129,5 +126,3 @@ public class ObservationService : IObservationService
     //     //using invariantculture, so it says ':' on the page instead of '.'
     //     return dateTime.ToString("MM/dd/yy H:mm:ss", CultureInfo.InvariantCulture); 
     // } 
-    
-
