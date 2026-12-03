@@ -37,9 +37,10 @@ public class EndToEndTests : PageTest
         await UserCanLogOut();
         await UserCanLogIn();
         await UserCanPostObservation();
+        await UserGetsXP();
     }
 
-
+    
     public async Task RegisterNewUser()
     {
         // Navigation: Opens Register page
@@ -97,6 +98,14 @@ public class EndToEndTests : PageTest
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync(_testEmail);
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("TestBird");
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("Brun sule");
+    }
+
+    public async Task UserGetsXP()
+    {
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Rowgroup)).ToContainTextAsync(_email); // Check that the Personal Information matches the email
+        await Expect(Page.Locator("body")).ToContainTextAsync("My Observations (1)"); // Check that there is exactly 1 observation
+        await Expect(Page.GetByRole(AriaRole.Rowgroup)).ToContainTextAsync("10"); // Check that the User XP = 10 
     }
 
 }
