@@ -38,9 +38,10 @@ public class EndToEndTests : PageTest
         await UserCanLogIn();
         await UserCanPostObservation();
         await UserCanSeeTheSeededExampleData();
-        await UserCanCommentOnObservation();
+        await UserCanCommentOnObservation("Cool Bird", "New Birdie");
         await UserGetsXP();
-
+        await UserCanCommentOnObservation("Coolest Bird!", "Yabow");
+        await UserLevelsUp();
     }
 
     
@@ -109,16 +110,17 @@ public class EndToEndTests : PageTest
 
     }
 
-    public async Task UserCanCommentOnObservation()
+    public async Task UserCanCommentOnObservation(string commentText, string expectedLevel)
     {
         await Page.GetByRole(AriaRole.Link, new() { Name = "Public Observations" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "Grey heron standing still in" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/ob/1");
 
-        await Page.GetByRole(AriaRole.Textbox, new() { Name = "Comment..." }).FillAsync("Cool bird");
+        await Page.GetByRole(AriaRole.Textbox, new() { Name = "Comment..." }).FillAsync(commentText);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Comment" }).ClickAsync();
 
-        await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = $"{_testEmail} (New Birdie)" })).ToBeVisibleAsync();
+        var locatorComment = Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = commentText });
+        await Expect(locatorComment).ToContainTextAsync($"{_testEmail} ({expectedLevel})");
     }
 
     public async Task UserGetsXP()
@@ -130,7 +132,16 @@ public class EndToEndTests : PageTest
         await Expect(Page.Locator("body")).ToContainTextAsync("My Observations (1)"); // Check that there is exactly 1 observation
         await Expect(Page.Locator("body")).ToContainTextAsync("My Comments (1)");
 
-        await Expect(Page.GetByRole(AriaRole.Rowgroup)).ToContainTextAsync("15"); // Check that the User XP = 10 
+        await Expect(Page.Locator("span")).ToContainTextAsync("15 / 20 XP"); // Check that the User XP = 15 
+        await Page.GetByRole(AriaRole.Cell, new() { Name = "New Birdie" }).ClickAsync();
+    }
+
+    public async Task UserLevelsUp()
+    {
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        
+        await Expect(Page.Locator("span")).ToContainTextAsync("20 / 50 XP");
+        await Page.GetByRole(AriaRole.Cell, new() { Name = "Yabow" }).ClickAsync();
     }
 
 }
