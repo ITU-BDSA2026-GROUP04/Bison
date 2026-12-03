@@ -12,14 +12,14 @@ public class EndToEndTests : PageTest
 {
     private Process _serverProcess;
     private string _testDbPath = ""; 
-    private string _email;
+    private string _testEmail;
 
     [SetUp]
     public async Task Init()
     {
         _testDbPath = Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid():N}.db"); //!! sets our test database path
         _serverProcess = await MyEndToEndUtil.StartServer(_testDbPath);
-        _email = $"test_{Guid.NewGuid():N}@example.com"; // Fix!!
+        _testEmail = $"test_{Guid.NewGuid():N}@example.com"; // Fix!!
     }
 
     [TearDown]
@@ -31,9 +31,11 @@ public class EndToEndTests : PageTest
     }
 
     [Test]
-    public async Task CompleteUserJourney()
+    public async Task CompleteUserJourneySimulation()
     {
         await RegisterNewUser();
+        await UserCanLogOut();
+        await UserCanLogIn();
         await UserCanPostObservation();
     }
 
@@ -44,7 +46,7 @@ public class EndToEndTests : PageTest
         await Page.GotoAsync($"{MyEndToEndUtil.BaseURL}/Identity/Account/Register");    // Same as: "http://localhost:5273/Identity/Account/Register"
 
         // Register with email and password
-        await Page.GetByLabel("Email").FillAsync(_email);
+        await Page.GetByLabel("Email").FillAsync(_testEmail);
         await Page.GetByLabel("Password", new() {Exact = true }).FillAsync("test123");
         await Page.GetByLabel("Confirm Password").FillAsync("test123");
 
@@ -53,8 +55,29 @@ public class EndToEndTests : PageTest
 
         // After registering the user is logged in and is sent to the public timeline
         await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = $"Logout [{_testEmail}]" })).ToBeVisibleAsync(); // Checks that the user can now see a Logout button
+    }
 
-        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = $"Logout [{_email}]" })).ToBeVisibleAsync(); // Checks that the user can now see a Logout button
+    public async Task UserCanLogOut()
+    {
+        await Page.GetByRole(AriaRole.Link, new() { Name = $"Logout [{_testEmail}]" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/Identity/Account/Logout");
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Click here to Logout" }).ClickAsync();
+        await Expect(Page.GetByText("You have successfully logged")).ToBeVisibleAsync();
+    }
+
+     public async Task UserCanLogIn()
+    {
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Login" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/Identity/Account/Login");
+
+        await Page.GetByRole(AriaRole.Textbox, new() { Name = "Email" }).FillAsync(_testEmail);
+        await Page.GetByRole(AriaRole.Textbox, new() { Name = "Password" }).FillAsync("test123");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Log in" }).ClickAsync();
+
+        await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = $"Logout [{_testEmail}]" })).ToBeVisibleAsync();
     }
 
     public async Task UserCanPostObservation()
@@ -71,7 +94,7 @@ public class EndToEndTests : PageTest
         await Page.GetByRole(AriaRole.Link, new() { Name = "My Observations" }).ClickAsync();
 
         // Check that the observation is stored in "My Observations"
-        await Expect(Page.Locator("#messagelist")).ToContainTextAsync(_email);
+        await Expect(Page.Locator("#messagelist")).ToContainTextAsync(_testEmail);
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("TestBird");
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("Brun sule");
     }
