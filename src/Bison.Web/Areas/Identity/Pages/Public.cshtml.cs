@@ -46,16 +46,26 @@ public class PublicModel : PageModel
 
         var authorName = User.Identity?.Name; //This is what the user writes
         
-
         if (string.IsNullOrEmpty(authorName)) //Extra precaution
         {
             return RedirectToPage(); 
         }
 
+        if (!string.IsNullOrWhiteSpace(ImageURL))
+        {
+            //"if parsing fails, or it's neither http nor https" - just ImageURL validation
+            if (!Uri.TryCreate(ImageURL, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                ModelState.AddModelError(nameof(ImageURL), "Image URL must start with http:// or https://");
+                Observations = _service.GetObservations(1); //Reloading the timeline
+                return Page();
+            }
+        }
+        
+
         _service.createObservation(Text, authorName, TaxonId, ImageURL);
         return RedirectToPage();
 
     }
-
 
 }
