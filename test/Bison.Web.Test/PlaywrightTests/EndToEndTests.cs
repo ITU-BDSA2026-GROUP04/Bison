@@ -25,7 +25,7 @@ public class EndToEndTests : PageTest
     [TearDown]
     public async Task Cleanup()
     {
-        _serverProcess?.Kill();
+        _serverProcess?.Kill(entireProcessTree: true); 
         _serverProcess?.Dispose();
         File.Delete(_testDbPath);
     }
