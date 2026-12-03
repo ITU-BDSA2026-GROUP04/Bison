@@ -2,7 +2,8 @@
 //Testing and ensuring that the UI works as intended (renders correctly, responds to user, etc.)
 //Test: Window renders corresponding to whether the user is logged in or not (thereby ensuring authenticated users can post)
 //Using Playwright as mentioned in slides (click buttons, fill data, follow links etc.)
-//Help guide to page from Medium.com (Guide to Playwright UI testing)
+//Help guide to page from Medium.com (Guide to Playwright UI testing and another Medium source for understanding Axe Accessibility)
+//OB used as alias for ObservationBox :)
 
 
 using Microsoft.Playwright;
@@ -22,6 +23,11 @@ public class UITestW11
          });
 
          var page = await browser.NewPageAsync();
+         var OB = page.Locator(".observationBox"); //
+
+         //When logged out, the observationBox must be hidden
+
+         
 
     }
 
