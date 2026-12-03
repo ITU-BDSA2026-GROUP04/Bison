@@ -61,6 +61,7 @@ public class PublicModel : PageModel
             if (!Uri.TryCreate(ImageURL, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
                 ModelState.AddModelError(nameof(ImageURL), "Image URL must start with http:// or https://");
+                Taxons = _service.GetAllTaxons();
                 Observations = _service.GetObservations(1); //Reloading the timeline
                 return Page();
             }
