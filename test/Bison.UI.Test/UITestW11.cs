@@ -18,7 +18,7 @@ public class UITestW11 : PlaywrightTest
    private const string baseUrl = "http://localhost:5273"; //Our localhost url hardcoded
 
     [Test]
-   public async task OBVisibilityTest()//Hidden when logged out, and visible when logged in/authenticated
+   public async Task OBVisibilityTest()//Hidden when logged out, and visible when logged in/authenticated
     {
         
         using var playwright = await Playwright.CreateAsync(); 
