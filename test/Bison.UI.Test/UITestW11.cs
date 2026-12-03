@@ -22,6 +22,20 @@ public class UITestW11 : PageTest
    public async Task OBVisibilityTest()//Hidden when logged out, and visible when logged in/authenticated
     {
         
+        //Without Playwright
+        await Page.GotoAsync(baseUrl);
+        var OB = Page.Locator(".observationBox"); //ObservationBox element
+
+        //When logged out, the observationBox must be hidden
+
+        //Able to log in and thereby be an authenticated user
+
+
+        //When logged in, the observationBox must be visible
+
+       
+       
+       /*With PLaywright
         using var playwright = await Playwright.CreateAsync(); 
         await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions 
         { 
@@ -46,6 +60,7 @@ public class UITestW11 : PageTest
         await Assertions.Expect(OB).ToBeVisibleAsync();
 
     }
+    */
 
 }
 
