@@ -50,7 +50,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
             .ToList();
     }
 
-    //New observation creation feature
+    //Add observation feature
     public void createObservation(string text, string authorName, int taxonId, string? imageURL = null)
     {
         //Find author by name in the database, if not found, throw an exception
@@ -88,7 +88,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         _context.SaveChanges();
     }
 
-    //New comment creation feature
+    //Add comment feature
     public void createComment(int observationId, string text, string authorName)
     {
         //Find author by name in the database, if not found, throw an exception
@@ -102,7 +102,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         var observation = _context.Observations.Find(observationId);
         if (observation == null)
         {
-            throw new Exception($"Observation: '{observationId}' not found."); //Obsrvation instead of post, since comments are only for observations
+            throw new Exception($"Observation: '{observationId}' not found."); //Observation instead of post, since comments are only for observations
         }
         author.XP += 5;
         //Create new comment and add it to the database
@@ -118,11 +118,10 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         _context.Comments.Add(comment);
         _context.SaveChanges();
 
-        //Not finished: actually able to commit a comment is not accessible yet
     }
 
 
-    //New proposal creation feature
+    //Add proposal feature
     public void createProposal(int observationId, string text, string authorName, int taxonId)
     {
         //Find author by name in the database, if not found, throw an exception
@@ -136,7 +135,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         var observation = _context.Observations.Find(observationId);
         if (observation == null)
         {
-            throw new Exception($"Observation: '{observationId}' not found."); //Obsrvation instead of post, since comments are only for observations
+            throw new Exception($"Observation: '{observationId}' not found."); //Observation instead of post, since comments are only for observations
         }
 
         //Able to add taxon to proposal -> No longer default Årefodede
