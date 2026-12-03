@@ -22,17 +22,25 @@ public class UITestW11 : PageTest
    public async Task OBVisibilityTest()//Hidden when logged out, and visible when logged in/authenticated
     {
         
-        //Without Playwright
+        //Without Playwright Async
         await Page.GotoAsync(baseUrl);
         var OB = Page.Locator(".observationBox"); //ObservationBox element
 
+
         //When logged out, the observationBox must be hidden
+        await Page.GotoAsync(baseUrl);
+        await Expect(OB).ToBeHiddenAsync();
 
         //Able to log in and thereby be an authenticated user
+        await Page.GotoAsync(baseUrl + "/Identity/Account/Login");
+        await page.FillAsync("#Input_Email", "test@test.com");
+        await page.FillAsync("#Input_Password", "test01"); //Fill Log in form with test credentials
+        await page.ClickAsync("button[type='Log in']"); //Click the Log in button to log
 
 
         //When logged in, the observationBox must be visible
-
+        await page.GotoAsync(baseUrl);
+        await Assertions.Expect(OB).ToBeVisibleAsync();
        
        
        /*With PLaywright
@@ -58,11 +66,10 @@ public class UITestW11 : PageTest
         //When logged in, the observationBox must be visible
         await page.GotoAsync(baseUrl);
         await Assertions.Expect(OB).ToBeVisibleAsync();
+        */
 
     }
-    */
-
-}
+    }
 
 /* Issue with running inside VSCode; due to Dev Kit Tool extension injectcs own target file
 instead: 
