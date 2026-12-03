@@ -8,6 +8,7 @@
 
 using Microsoft.Playwright;
 using Playwright.Axe;
+using NUnit.Framework;
 
 public class UITestW11
 {
