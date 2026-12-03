@@ -13,6 +13,7 @@ public class UITestW11
 {
    private const string baseUrl = "http://localhost:5273"; //Our localhost url hardcoded
 
+    [Test]
    public async task OBVisibilityTest()//Hidden when logged out, and visible when logged in/authenticated
     {
         
@@ -32,11 +33,9 @@ public class UITestW11
         //Axe accessibility checks(do if necessary, but on hold atm)?
 
 
-         //When logged in, the observationBox must be visible
-         await page.GotoAsync(baseUrl);
-         await Assertions.Expect(OB).VisibleAsync();
-
-
+        //When logged in, the observationBox must be visible
+        await page.GotoAsync(baseUrl);
+        await Assertions.Expect(OB).VisibleAsync();
 
     }
 
