@@ -50,8 +50,15 @@ public class UITestW11 : PageTest
 }
 
 /* Issue with running inside VSCode; due to Dev Kit Tool extension injectcs own target file
-instead: running through local terminal:
+instead: 
+
+To run test:
+
+running through local terminal:
+
 cd ~/Bison-2/src/Bison.Web
 dotnet run --urls "http://localhost:5273"
+
+in other terminal: use dotnet test (when in Bison.UI.Test directory)
 
 */
