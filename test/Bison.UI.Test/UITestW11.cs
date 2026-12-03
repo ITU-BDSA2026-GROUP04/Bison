@@ -8,11 +8,12 @@
 
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
-using Playwright.Axe;
 using NUnit.Framework;
+using System.Threading.Tasks;
 
 namespace Bison.UI.Test;
 
+[TestFixture]
 public class UITestW11 : PageTest
 {
    private const string baseUrl = "http://localhost:5273"; //Our localhost url hardcoded
