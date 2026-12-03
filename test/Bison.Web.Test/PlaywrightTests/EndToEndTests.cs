@@ -39,6 +39,7 @@ public class EndToEndTests : PageTest
         await UserCanPostObservation();
         await UserGetsXP();
         await UserCanSeeTheSeededExampleData();
+        await UserCanCommentOnObservation();
     }
 
     
@@ -113,6 +114,22 @@ public class EndToEndTests : PageTest
     {
         await Page.GetByRole(AriaRole.Link, new() { Name = "Public Observations" }).ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Grey heron standing still in" })).ToBeVisibleAsync();
+
+    }
+
+    public async Task UserCanCommentOnObservation()
+    {
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Grey heron standing still in" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/ob/1");
+
+        await Page.GetByRole(AriaRole.Textbox, new() { Name = "Comment..." }).FillAsync("Cool bird");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Comment" }).ClickAsync();
+
+        await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = $"{_testEmail} (New Birdie)" })).ToBeVisibleAsync();
+    }
+
+    public async Task UserCanAddProposal()
+    {
 
     }
 
