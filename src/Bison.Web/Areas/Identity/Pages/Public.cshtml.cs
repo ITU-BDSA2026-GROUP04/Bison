@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Infrastructure.Services;
 using System.ComponentModel.DataAnnotations;
+using Models;
 
 namespace Bison.Web.Pages;
 
@@ -9,6 +10,7 @@ public class PublicModel : PageModel
 {
     private readonly IObservationService _service;
     public List<ObservationViewModel> Observations { get; set; } = new(); //added the new() 
+    public List<Taxon> Taxons {get; set;} = new(); //
 
     //Bind properties to connect HTML form inputs with PageModel 
     [BindProperty]
@@ -21,7 +23,7 @@ public class PublicModel : PageModel
     public string? ImageURL{get; set; }
     
     [BindProperty]
-    public int TaxonId{get; set;} = 1;
+    public int TaxonId {get; set;} 
 
 
     public PublicModel(IObservationService service)
@@ -31,6 +33,7 @@ public class PublicModel : PageModel
 
     public ActionResult OnGet([FromQuery] int page = 1)
     {
+        Taxons = _service.GetAllTaxons();
         Observations = _service.GetObservations(page);
         return Page();
     }
@@ -40,6 +43,7 @@ public class PublicModel : PageModel
     {
         if (!ModelState.IsValid)
         {
+            Taxons = _service.GetAllTaxons();
             Observations = _service.GetObservations(1); //Reloading the timeline
             return Page();
         }
