@@ -1,1 +1,10 @@
-project file
+<!-- project file -->
+
+<Project Sdk="Microsoft.Net.Sdk">
+    
+<PropertyGroup> 
+    <TargetFramework>net7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+</PropertyGroup>
+
+</Project>
