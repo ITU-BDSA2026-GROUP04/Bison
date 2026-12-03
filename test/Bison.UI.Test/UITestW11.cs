@@ -8,6 +8,6 @@ using Playwright.Axe;
 
 public class UITestW11
 {
-   
+   private const string baseUrl = "http://localhost:5273"; //Our localhost url hardcoded
 
 }
