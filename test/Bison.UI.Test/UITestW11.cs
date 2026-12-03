@@ -13,7 +13,7 @@ using NUnit.Framework;
 
 namespace Bison.UI.Test;
 
-public class UITestW11 : PlaywrightTest
+public class UITestW11 : PageTest
 {
    private const string baseUrl = "http://localhost:5273"; //Our localhost url hardcoded
 
