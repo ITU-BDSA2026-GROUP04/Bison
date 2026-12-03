@@ -11,14 +11,14 @@ namespace PlayWrightTests;
 public class EndToEndTests : PageTest
 {
     private Process _serverProcess;
-    private string _dbPath = "";
+    private string _testDbPath = ""; 
     private string _email;
 
     [SetUp]
     public async Task Init()
     {
-        _dbPath = Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid():N}.db");
-        _serverProcess = await MyEndToEndUtil.StartServer(_dbPath);
+        _testDbPath = Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid():N}.db"); //!! sets our test database path
+        _serverProcess = await MyEndToEndUtil.StartServer(_testDbPath);
         _email = $"test_{Guid.NewGuid():N}@example.com"; // Fix!!
     }
 
@@ -27,7 +27,7 @@ public class EndToEndTests : PageTest
     {
         _serverProcess?.Kill();
         _serverProcess?.Dispose();
-        File.Delete(_dbPath); 
+        File.Delete(_testDbPath);
     }
 
     [Test]
