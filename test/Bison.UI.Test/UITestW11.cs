@@ -16,6 +16,12 @@ public class UITestW11
     {
         
         using var playwright = await Playwright.CreateAsync(); 
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions 
+        { 
+            Headless = false //or true? not sure yet, but false atm now -> to see the browser window
+         });
+
+         var page = await browser.NewPageAsync();
 
     }
 
