@@ -33,6 +33,8 @@ public class UITestW11
 
 
          //When logged in, the observationBox must be visible
+         await page.GotoAsync(baseUrl);
+         await Assertions.Expect(OB).VisibleAsync();
 
 
 
