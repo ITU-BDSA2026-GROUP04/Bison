@@ -1,0 +1,4 @@
+//Testing and ensuring that the UI works as intended (renders correctly, responds to user, etc.)
+//Test: Window renders corresponding to whether the user is logged in or not (thereby ensuring authenticated users can post)
+
+
