@@ -128,11 +128,5 @@ public class EndToEndTests : PageTest
         await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = $"{_testEmail} (New Birdie)" })).ToBeVisibleAsync();
     }
 
-    public async Task UserCanAddProposal()
-    {
-
-    }
-
-    
 
 }
