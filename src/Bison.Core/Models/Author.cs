@@ -13,17 +13,19 @@ public class Author : IdentityUser<int>
 
     public string Level => XP switch
     {
-        >= 100 => "gold observer",
-        >= 50  => "silver sharer",
-        >= 10  => "bronze spotter",
-        _      => "newbie"
+        >= 150 => "PrOrnithologist",
+        >= 100 => "Twitcher",
+        >= 50  => "Birder",
+        >= 20  => "Yabow",
+        _      => "New Birdie"
     };
 
     // How much XP you need to reach the NEXT level.
     public int NextLevelXP => XP switch
     {
+        >= 100 => 150,
         >= 50 => 100,
-        >= 10 => 50,
-        _     => 10
+        >= 20 => 50,
+        _     => 20
     };
 }

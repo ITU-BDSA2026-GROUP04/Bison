@@ -20,7 +20,7 @@ public interface IPostRepository
 
     Post GetById(int id);
 
-    Taxon? GetTaxonById(int id);
+    Taxon? GetTaxonById(int? id);
 
     //Added creation method for future observation, comment and proposal creation
     void createObservation(string text, string authorName, int taxonId, string? imageURL = null);

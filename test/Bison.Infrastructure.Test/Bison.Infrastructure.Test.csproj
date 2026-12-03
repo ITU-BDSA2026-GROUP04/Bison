@@ -19,6 +19,19 @@
     <PackageReference Include="coverlet.collector" Version="6.0.0">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
+       <!-- Exclude DAFNY files -->
+      <!--Code for this found on: https://www.nuget.org/packages/coverlet.collector/8.0.0 -->
+      <RunSettings>
+        <DataCollectionRunSettings>
+          <DataCollectors>
+            <DataCollector friendlyName="XPlat code coverage">
+              <Configuration>
+                <ExcludeByFile>../../src/Bison.Infrastructure/Filter/FilterWrapper.cs</ExcludeByFile> 
+              </Configuration>
+            </DataCollector>
+          </DataCollectors>
+        </DataCollectionRunSettings>
+      </RunSettings>
     </PackageReference>
   </ItemGroup>
 
@@ -30,5 +43,6 @@
   <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" 
   Version="8.0.0" />
   </ItemGroup>
+
 
 </Project>
