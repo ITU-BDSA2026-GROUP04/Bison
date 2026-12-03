@@ -31,6 +31,13 @@ public class EndToEndTests : PageTest
     }
 
     [Test]
+    public async Task CompleteUserJourney()
+    {
+        await RegisterNewUser();
+        await UserCanPostObservation();
+    }
+
+
     public async Task RegisterNewUser()
     {
         // Navigation: Opens Register page
@@ -47,22 +54,26 @@ public class EndToEndTests : PageTest
         // After registering the user is logged in and is sent to the public timeline
         await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/");
 
-        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = $"Logout [{_email}]" })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = $"Logout [{_email}]" })).ToBeVisibleAsync(); // Checks that the user can now see a Logout button
     }
 
-    /*
-     [Test]
-    public async Task LoggedInUserCanPostAnObservation()
+    public async Task UserCanPostObservation()
     {
-        await Page.GotoAsync("http://localhost:5273");
-        await Page.GetByLabel("Email").FillAsync(_email);
+        // User is already logged in. Now we check if the Observations form show up
+        await Expect(Page.Locator("form")).ToBeVisibleAsync(); // Maybe put in test before this one
 
-        // .. register, go to/SubmitObservation, fill in by Label and so on...
+        // Create an observation on a "TestBird" with selected taxon as "Brun sule" (41) and share it
+        await Page.Locator("#Text").FillAsync("TestBird");
+        await Page.Locator("#TaxonId").SelectOptionAsync(new[] { "41" });
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
 
+        // Go to "My Observations"-page
+        await Page.GetByRole(AriaRole.Link, new() { Name = "My Observations" }).ClickAsync();
 
-        // Expects the URL to contain intro.
-        await Expect(Page).ToHaveURLAsync(new Regex("./Public"));
-        
-    }*/
+        // Check that the observation is stored in "My Observations"
+        await Expect(Page.Locator("#messagelist")).ToContainTextAsync(_email);
+        await Expect(Page.Locator("#messagelist")).ToContainTextAsync("TestBird");
+        await Expect(Page.Locator("#messagelist")).ToContainTextAsync("Brun sule");
+    }
 
 }
