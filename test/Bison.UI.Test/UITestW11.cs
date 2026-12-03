@@ -25,9 +25,16 @@ public class UITestW11
          var page = await browser.NewPageAsync();
          var OB = page.Locator(".observationBox"); //
 
-         //When logged out, the observationBox must be hidden
+        //When logged out, the observationBox must be hidden
+        await page.GotoAsync(baseUrl);
+        await Assertions.Expect(OB).HiddenAsync();
 
-         
+        //Axe accessibility checks(do if necessary, but on hold atm)?
+
+
+         //When logged in, the observationBox must be visible
+
+
 
     }
 
