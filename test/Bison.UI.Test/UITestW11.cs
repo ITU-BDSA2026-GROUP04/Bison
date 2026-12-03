@@ -33,13 +33,13 @@ public class UITestW11 : PageTest
 
         //Able to log in and thereby be an authenticated user
         await Page.GotoAsync(baseUrl + "/Identity/Account/Login");
-        await page.FillAsync("#Input_Email", "test@test.com");
-        await page.FillAsync("#Input_Password", "test01"); //Fill Log in form with test credentials
-        await page.ClickAsync("button[type='Log in']"); //Click the Log in button to log
+        await Page.FillAsync("#Input_Email", "test@test.com");
+        await Page.FillAsync("#Input_Password", "test01"); //Fill Log in form with test credentials
+        await Page.ClickAsync("button[type='Log in']"); //Click the Log in button to log
 
 
         //When logged in, the observationBox must be visible
-        await page.GotoAsync(baseUrl);
+        await Page.GotoAsync(baseUrl);
         await Assertions.Expect(OB).ToBeVisibleAsync();
        
        
