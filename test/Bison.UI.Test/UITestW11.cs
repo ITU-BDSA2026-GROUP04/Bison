@@ -10,7 +10,9 @@ using Microsoft.Playwright;
 using Playwright.Axe;
 using NUnit.Framework;
 
-public class UITestW11
+namespace Bison.UI.Test;
+
+public class UITestW11 : PlaywrightTest
 {
    private const string baseUrl = "http://localhost:5273"; //Our localhost url hardcoded
 
@@ -44,3 +46,10 @@ public class UITestW11
     }
 
 }
+
+/* Issue with running inside VSCode; due to Dev Kit Tool extension injectcs own target file
+instead: running through local terminal:
+cd ~/Bison-2/src/Bison.Web
+dotnet run --urls "http://localhost:5273"
+
+*/
