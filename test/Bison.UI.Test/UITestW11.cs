@@ -7,6 +7,7 @@
 
 
 using Microsoft.Playwright;
+using Microsoft.Playwright.NUnit;
 using Playwright.Axe;
 using NUnit.Framework;
 
