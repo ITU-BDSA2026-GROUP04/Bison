@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Infrastructure.Services;
+using System.ComponentModel.DataAnnotations;
 
 namespace Bison.Web.Pages;
 
@@ -11,9 +12,12 @@ public class PublicModel : PageModel
 
     //Bind properties to connect HTML form inputs with PageModel 
     [BindProperty]
+    [Required]
+    [StringLength(154)]
     public string Text {get; set; } = string.Empty;
 
     [BindProperty]
+    [StringLength(1500)]
     public string? ImageURL{get; set; }
     
     [BindProperty]
@@ -41,6 +45,7 @@ public class PublicModel : PageModel
         }
 
         var authorName = User.Identity?.Name; //This is what the user writes
+        
 
         if (string.IsNullOrEmpty(authorName)) //Extra precaution
         {
