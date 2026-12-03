@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Infrastructure.Services;
+using System.ComponentModel.DataAnnotations;
 
 namespace Bison.Web.Pages;
 
@@ -11,9 +12,13 @@ public class ObservationDetailModel : PageModel
 
     //Adding Bind properties: coupling data with the UI for flow
     [BindProperty]
+    [Required]
+    [StringLength(154)]
     public string comment {get; set;} = string.Empty; //the comment text
 
     [BindProperty]
+    [Required]
+    [StringLength(154)]
     public string proposal {get; set;} = string.Empty; //the proposal text
 
     public ObservationDetailModel(IObservationService service)
@@ -30,7 +35,15 @@ public class ObservationDetailModel : PageModel
     //Comment handler:
     public ActionResult OnPostComment(int id)
     {
-        if (User.Identity == null || !User.Identity.IsAuthenticated) // String.IsNullOrEmpty //Or WhiteSpace?? 
+        ModelState.Remove(nameof(proposal));  
+
+        if (!ModelState.IsValid) //"Did the comment break a rule?"
+        {
+            Observations = _service.GetObservationDetailsById(id); //"if it broke a rule, reload page"
+            return Page();
+        }
+
+        if (User.Identity == null || !User.Identity.IsAuthenticated)
         {
             return RedirectToPage(new {id});
         }
@@ -42,7 +55,15 @@ public class ObservationDetailModel : PageModel
     //Proposal Handler:
     public ActionResult OnPostProposal(int id)
     {
-         if (User.Identity == null || !User.Identity.IsAuthenticated) //String.IsNullOrEmpty //Or WhiteSpace?? 
+        ModelState.Remove(nameof(comment));  
+
+        if (!ModelState.IsValid) //"Did the proposal break a rule?"
+        {
+            Observations = _service.GetObservationDetailsById(id); //"if it broke a rule, reload page"
+            return Page();
+        }
+
+        if (User.Identity == null || !User.Identity.IsAuthenticated)
         {
             return RedirectToPage(new {id});
         }
