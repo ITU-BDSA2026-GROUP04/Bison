@@ -38,6 +38,7 @@ public class EndToEndTests : PageTest
         await UserCanLogIn();
         await UserCanPostObservation();
         await UserGetsXP();
+        await UserCanSeeTheSeededExampleData();
     }
 
     
@@ -107,5 +108,14 @@ public class EndToEndTests : PageTest
         await Expect(Page.Locator("body")).ToContainTextAsync("My Observations (1)"); // Check that there is exactly 1 observation
         await Expect(Page.GetByRole(AriaRole.Rowgroup)).ToContainTextAsync("10"); // Check that the User XP = 10 
     }
+
+    public async Task UserCanSeeTheSeededExampleData()
+    {
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Public Observations" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Grey heron standing still in" })).ToBeVisibleAsync();
+
+    }
+
+    
 
 }
