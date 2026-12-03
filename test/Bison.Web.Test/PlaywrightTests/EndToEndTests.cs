@@ -37,9 +37,10 @@ public class EndToEndTests : PageTest
         await UserCanLogOut();
         await UserCanLogIn();
         await UserCanPostObservation();
-        await UserGetsXP();
         await UserCanSeeTheSeededExampleData();
         await UserCanCommentOnObservation();
+        await UserGetsXP();
+
     }
 
     
@@ -101,15 +102,6 @@ public class EndToEndTests : PageTest
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("TestBird");
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("Brun sule");
     }
-
-    public async Task UserGetsXP()
-    {
-        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
-        await Expect(Page.GetByRole(AriaRole.Rowgroup)).ToContainTextAsync(_testEmail); // Check that the Personal Information matches the email
-        await Expect(Page.Locator("body")).ToContainTextAsync("My Observations (1)"); // Check that there is exactly 1 observation
-        await Expect(Page.GetByRole(AriaRole.Rowgroup)).ToContainTextAsync("10"); // Check that the User XP = 10 
-    }
-
     public async Task UserCanSeeTheSeededExampleData()
     {
         await Page.GetByRole(AriaRole.Link, new() { Name = "Public Observations" }).ClickAsync();
@@ -119,6 +111,7 @@ public class EndToEndTests : PageTest
 
     public async Task UserCanCommentOnObservation()
     {
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Public Observations" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "Grey heron standing still in" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/ob/1");
 
@@ -128,5 +121,16 @@ public class EndToEndTests : PageTest
         await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = $"{_testEmail} (New Birdie)" })).ToBeVisibleAsync();
     }
 
+    public async Task UserGetsXP()
+    {
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/aboutme");
+
+        await Expect(Page.GetByRole(AriaRole.Rowgroup)).ToContainTextAsync(_testEmail); // Check that the Personal Information matches the email
+        await Expect(Page.Locator("body")).ToContainTextAsync("My Observations (1)"); // Check that there is exactly 1 observation
+        await Expect(Page.Locator("body")).ToContainTextAsync("My Comments (1)");
+
+        await Expect(Page.GetByRole(AriaRole.Rowgroup)).ToContainTextAsync("15"); // Check that the User XP = 10 
+    }
 
 }
