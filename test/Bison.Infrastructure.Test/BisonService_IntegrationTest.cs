@@ -12,6 +12,7 @@ using System.Xml.XPath;
 using System.Xml;
 using System.ComponentModel.Design;
 using System.ComponentModel;
+using Xunit;
 
 public class BisonServiceIntegrationTest : IDisposable
 //Test that the BisonService and Repository integration works as intended
@@ -185,7 +186,7 @@ public class BisonServiceIntegrationTest : IDisposable
     }
 
     [Fact]
-    public void GetObservations_returnsEmptyListWhenAuthorDoesNotExist()
+    public void GetObservationsFromAuthor_returnsEmptyListWhenAuthorDoesNotExist()
     //Test that if there are no author it just return an empty one and does not crash
     {   
         //Arrange
@@ -622,4 +623,6 @@ public class BisonServiceIntegrationTest : IDisposable
         Assert.Equal(15, proposal.Author.XP);
 
     }
+
+    
 }
