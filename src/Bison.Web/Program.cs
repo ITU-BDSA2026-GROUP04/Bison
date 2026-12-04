@@ -54,7 +54,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope()){
 var context = scope.ServiceProvider.GetRequiredService<BisonDBContext>();
     context.Database.EnsureCreated();
-    DbInitializer.SeedDatabase(context); //call the DbInitializer to seed the database with initial data
+    if(app.Environment.IsDevelopment()){
+        DbInitializer.SeedDatabase(context); //call the DbInitializer to seed the database with initial data
+    }
 }
 
 // Configure the HTTP request pipeline.
@@ -76,3 +78,5 @@ app.UseAuthorization();
 app.MapRazorPages();
 
 app.Run();
+
+public partial class Program { } //make it accessible to run integration test with
