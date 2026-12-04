@@ -37,5 +37,24 @@ public class AuthorTests
         // Assert
         Assert.Equal(expected, level);
     }
+    
+    // How much XP is needed for the next level
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(9, 10)]
+    [InlineData(10, 50)]
+    [InlineData(49, 50)]
+    [InlineData(50, 100)]
+    [InlineData(99, 100)]
+    public void NextLevelXP_Matches_XP(int xp, int expected)
+    {
+        // Arrange
+        var author = new Author { XP = xp };
 
+        // Act
+        var next = author.NextLevelXP;
+
+        // Assert
+        Assert.Equal(expected, next);
+    }
 }
