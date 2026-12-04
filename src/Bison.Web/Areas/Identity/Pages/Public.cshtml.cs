@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Infrastructure.Services;
+using System.ComponentModel.DataAnnotations;
 using Models;
 
 namespace Bison.Web.Pages;
@@ -13,9 +14,12 @@ public class PublicModel : PageModel
 
     //Bind properties to connect HTML form inputs with PageModel 
     [BindProperty]
-    public string Text {get; set;} = string.Empty;
+    [Required]
+    [StringLength(154)]
+    public string Text {get; set; } = string.Empty;
 
     [BindProperty]
+    [StringLength(1500)]
     public string? ImageURL{get; set; }
     
     [BindProperty]
@@ -45,16 +49,28 @@ public class PublicModel : PageModel
         }
 
         var authorName = User.Identity?.Name; //This is what the user writes
-
+        
         if (string.IsNullOrEmpty(authorName)) //Extra precaution
         {
             return RedirectToPage(); 
         }
 
+        if (!string.IsNullOrWhiteSpace(ImageURL))
+        {
+            //"if parsing fails, or it's neither http nor https" - just ImageURL validation
+            if (!Uri.TryCreate(ImageURL, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                ModelState.AddModelError(nameof(ImageURL), "Image URL must start with http:// or https://");
+                Taxons = _service.GetAllTaxons();
+                Observations = _service.GetObservations(1); //Reloading the timeline
+                return Page();
+            }
+        }
+        
+
         _service.createObservation(Text, authorName, TaxonId, ImageURL);
         return RedirectToPage();
 
     }
-
 
 }

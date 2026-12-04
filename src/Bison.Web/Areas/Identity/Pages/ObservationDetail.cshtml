@@ -51,6 +51,7 @@
                 <h4>Add a comment</h4>
                 <form method="post" asp-page-handler="Comment" asp-route-id="@RouteData.Values["id"]">
                     <input type="text" asp-for="comment" placeholder="Comment..." required />
+                    <span asp-validation-for="comment"></span>
                     <input type="submit" value="Comment" />
                 </form>
             </div>
@@ -87,6 +88,7 @@
                 <h4>Add proposal</h4>
                 <form method="post" asp-page-handler="Proposal" asp-route-id="@RouteData.Values["id"]">
                     <input type="text" asp-for="proposal" placeholder="Proposals..." required />
+                    <span asp-validation-for="proposal"></span>
                     <select asp-for= "ProposalTaxonId" required>
                         <option value="">Select a taxon</option>
                         @foreach (var taxon in Model.Taxons)
