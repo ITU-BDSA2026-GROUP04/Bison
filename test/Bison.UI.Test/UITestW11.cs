@@ -84,3 +84,5 @@ dotnet run --urls "http://localhost:5273"
 in other terminal: use dotnet test (when in Bison.UI.Test directory)
 
 */
+
+//Installed chromium
