@@ -112,7 +112,6 @@ public class ObservationService : IObservationService
         _repository.createProposal(postId, text, authorName, taxonId);
     }
 
-
 }
     
 
