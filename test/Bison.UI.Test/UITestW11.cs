@@ -35,7 +35,7 @@ public class UITestW11 : PageTest
         await Page.GotoAsync(baseUrl + "/Identity/Account/Login");
         await Page.FillAsync("#Input_Email", "test@test.com");
         await Page.FillAsync("#Input_Password", "test01"); //Fill Log in form with test credentials
-        await Page.ClickAsync("button[type='Log in']"); //Click the Log in button to log
+        await Page.ClickAsync("button[type='submit']"); //Click the Log in button to log
 
 
         //When logged in, the observationBox must be visible
