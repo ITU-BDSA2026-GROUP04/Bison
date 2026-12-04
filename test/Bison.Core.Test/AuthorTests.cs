@@ -4,22 +4,38 @@ using Models;
 public class AuthorTests
 {
     [Fact]
-    public void Level_Is_Bronze_At_10XP()
+    public void New_Author_Starts_As_Newbie()
     {
-        // set up the thing you're testing
-        var author = new Author { XP = 10 };
+        // Arrange
+        var author = new Author();
 
-        // do the thing
+        // Act
         var level = author.Level;
 
-        // check the result is what you expect
-        Assert.Equal("bronze spotter", level);
+        // Assert
+        Assert.Equal(0, author.XP);
+        Assert.Equal("newbie", level);
     }
-    // [Theory]
-    // [InlineData(0, "newbie")]
-    // [InlineData(10, "bronze spotter")]
-    // public void Level_Matches_XP(int xp, string expected)
-    // {
-    //     // Arrange / Act / Assert, using xp and expected instead of fixed values
-    // }   
+
+    // Checks the level right below and right at each boundary
+    [Theory]
+    [InlineData(0, "newbie")]
+    [InlineData(9, "newbie")]
+    [InlineData(10, "bronze spotter")]
+    [InlineData(49, "bronze spotter")]
+    [InlineData(50, "silver sharer")]
+    [InlineData(99, "silver sharer")]
+    [InlineData(100, "gold observer")]
+    public void Level_Matches_XP(int xp, string expected)
+    {
+        // Arrange
+        var author = new Author { XP = xp };
+
+        // Act
+        var level = author.Level;
+
+        // Assert
+        Assert.Equal(expected, level);
+    }
+
 }
