@@ -302,10 +302,10 @@ var assemblies = [
     "classes": [
       { "name": "Bison.Infrastructure.DTOs.PostDto", "rp": "Bison.Infrastructure_PostDto.html", "cl": 0, "ucl": 7, "cal": 7, "tl": 9, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Bison.Infrastructure.Repositories.BisonDBContext", "rp": "Bison.Infrastructure_BisonDBContext.html", "cl": 11, "ucl": 0, "cal": 11, "tl": 26, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Bison.Infrastructure.Repositories.PostRepository", "rp": "Bison.Infrastructure_PostRepository.html", "cl": 109, "ucl": 5, "cal": 114, "tl": 195, "cb": 10, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Bison.Infrastructure.Services.ObservationDetailViewModel", "rp": "Bison.Infrastructure_ObservationDetailViewModel.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 118, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Bison.Infrastructure.Services.ObservationService", "rp": "Bison.Infrastructure_ObservationService.html", "cl": 46, "ucl": 6, "cal": 52, "tl": 118, "cb": 13, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Bison.Infrastructure.Services.ObservationViewModel", "rp": "Bison.Infrastructure_ObservationViewModel.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 118, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Bison.Infrastructure.Repositories.PostRepository", "rp": "Bison.Infrastructure_PostRepository.html", "cl": 114, "ucl": 0, "cal": 114, "tl": 194, "cb": 10, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Bison.Infrastructure.Services.ObservationDetailViewModel", "rp": "Bison.Infrastructure_ObservationDetailViewModel.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 117, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Bison.Infrastructure.Services.ObservationService", "rp": "Bison.Infrastructure_ObservationService.html", "cl": 52, "ucl": 0, "cal": 52, "tl": 117, "cb": 13, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Bison.Infrastructure.Services.ObservationViewModel", "rp": "Bison.Infrastructure_ObservationViewModel.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 117, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
 ];
 

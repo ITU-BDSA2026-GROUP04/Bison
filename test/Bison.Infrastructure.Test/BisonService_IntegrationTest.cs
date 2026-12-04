@@ -110,6 +110,46 @@ public class BisonServiceIntegrationTest : IDisposable
     }
 
     [Fact]
+    public void GetObservations_returnOnlyObservations()
+    //Test that GetObservations only return observations, when there are also stored comments and proposal in db
+    {
+        //Arrange
+        //Make observations
+        var o1 = new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"}, 
+                              Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "TESTID1"}, Text = "Test observation1", 
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
+        
+        var o2 = new Observation { PostId = 2, Author = new Author{UserName = "Test Username2"}, 
+                              Taxon = new Taxon{TaxonId = 2, dwc_TaxonID = "TESTID2"}, Text = "Test observation2", 
+                              TimeStamp = DateTime.Parse("2023-08-02 08:30:00")};
+
+        //make comments
+        var c1 = new Comment{PostId = 3, ObservationId = 1, Author = new Author{UserName = "Test Username3"}, Text = "comment",};
+        var c2 = new Comment{PostId = 4, ObservationId = 2, Author = new Author{UserName = "Test Username4"}, Text = "comment",};
+        
+        //make proposals
+        var p1 = new Proposal{PostId = 5, ObservationId = 1, Author = new Author{UserName = "Test Username5"}, Text = "proposal", Taxon = new Taxon{TaxonId = 3, dwc_TaxonID = "ID"}};
+        var p2 = new Proposal{PostId = 6, ObservationId = 2, Author = new Author{UserName = "Test Username6"}, Text = "proposal", Taxon = new Taxon{TaxonId = 4, dwc_TaxonID = "ID"}};
+        
+        _context.Observations.Add(o1); _context.Observations.Add(o2);
+        _context.Comments.Add(c1); _context.Comments.Add(c2);
+        _context.Proposals.Add(p1); _context.Proposals.Add(p2);
+        _context.SaveChanges();
+
+        var service = new ObservationService(new PostRepository(_context));
+
+        //Act
+        var observations = service.GetObservations();
+
+        //Check that there are only two in the list
+        Assert.Equal(2, observations.Count());
+
+        //Check that it is observations
+        Assert.Same("Test observation1",observations.ElementAt(0).Message); //Check that message fits, since we do not store the observation-object
+        Assert.Same("Test observation2",observations.ElementAt(1).Message);
+    }
+
+    [Fact]
 
     public void GetObservations_returnsEmptyList()
     //Test that if there are no observations it just return an empty one and does not crash
@@ -334,6 +374,33 @@ public class BisonServiceIntegrationTest : IDisposable
     }
 
     [Fact]
+    public void GetObservationDetailsById_WrongIdReturnsNull()
+    //test that if there we try and get an observation with a comment id it returns null and does not crash
+    {
+        //Arrange
+        //Make observations
+        var o = new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"}, 
+                              Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "TESTID1"}, Text = "Test observation1",};
+
+        //make comments
+        var c = new Comment{PostId = 2, ObservationId = 1, Author = new Author{UserName = "Test Username3"}, Text = "comment",};
+        
+        _context.Observations.Add(o);
+        _context.Comments.Add(c);
+
+        _context.SaveChanges();
+
+        var service = new ObservationService(new PostRepository(_context));
+
+        //Act
+        var observation = service.GetObservationDetailsById(2);
+
+        //Assert
+        Assert.Null(observation);
+        
+    }
+
+    [Fact]
     public void GetObservationDetailsById_ReturnIfNoCommentAndProposals()
     //Test that if observations with no comment and proposals exists it still returns correct data 
     {
@@ -443,6 +510,8 @@ public class BisonServiceIntegrationTest : IDisposable
        Assert.Equal("New Birdie", observation.Level);
        Assert.Equal(null, observation.ImageURL);
     }
+
+
 
     [Fact]
     public void GetFilteredObservations_ReturnsCorrectObservations()
@@ -622,6 +691,74 @@ public class BisonServiceIntegrationTest : IDisposable
         Assert.Equal("New Birdie", proposal.Author.Level);
         Assert.Equal(15, proposal.Author.XP);
 
+    }
+
+    [Fact]
+    public void GetAllTaxons_returnCorrect()
+    //Testing that the GetAllTaxons retrieve the correct data
+    {
+        //Arrange
+        //make taxons
+        var t1 = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName = "name1"};
+        var t2 = new Taxon{TaxonId = 2, dwc_TaxonID = "ID2", VernacularName = null};
+        var t3 = new Taxon{TaxonId = 3, dwc_TaxonID = "ID3", VernacularName = "name3"};
+        var t4 = new Taxon{TaxonId = 4, dwc_TaxonID = "ID4", VernacularName = null};
+        var t5 = new Taxon{TaxonId = 5, dwc_TaxonID = "ID5", VernacularName = "name5"};
+
+        _context.Taxons.AddRange(new List<Taxon>{t1,t2,t3,t4,t5});
+
+        _context.SaveChanges();
+
+        var service = new ObservationService(new PostRepository(_context));
+
+        //Act
+        var taxons = service.GetAllTaxons();
+
+        //Act
+        var taxon1 = taxons.ElementAt(0);
+        var taxon2 = taxons.ElementAt(1);
+        var taxon3 = taxons.ElementAt(2);
+
+        //Assert
+        Assert.Equal(3,taxons.Count());
+
+        //Check taxon with id 1 is there with correct data
+        Assert.Equal(1,taxon1.TaxonId);
+        Assert.Equal("ID1",taxon1.dwc_TaxonID);
+        Assert.Equal("name1",taxon1.VernacularName);
+
+        //Check taxon with id 3 is there with correct data
+        Assert.Equal(3,taxon2.TaxonId);
+        Assert.Equal("ID3",taxon2.dwc_TaxonID);
+        Assert.Equal("name3",taxon2.VernacularName);
+
+        //Check taxon with id 5 is there with correct data
+        Assert.Equal(5,taxon3.TaxonId);
+        Assert.Equal("ID5",taxon3.dwc_TaxonID);
+        Assert.Equal("name5",taxon3.VernacularName);
+    }
+
+    [Fact]
+    public void GetTaxonByName_returnsCorrect()
+    //Testing that the GetAllTaxons retrieve the correct data
+    {
+        //Arrange
+        //make taxons
+        var t1 = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName = "name1"};
+
+        _context.Taxons.Add(t1);
+
+        _context.SaveChanges();
+
+        var service = new ObservationService(new PostRepository(_context));
+
+        //Act
+        var taxonName = service.GetTaxonName(1);
+
+        //Assert
+
+        //Check taxon with id 1 is there with correct data
+        Assert.Equal("name1",taxonName);
     }
 
     
