@@ -5,7 +5,7 @@
 //Help guide to page from Medium.com (Guide to Playwright UI testing)
 //OB used as alias for ObservationBox :)
 
-
+using System;
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using NUnit.Framework;
