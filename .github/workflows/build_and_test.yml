@@ -16,7 +16,7 @@ jobs:
       with:
         dotnet-version: 8.0.x
     - name: Restore dependencies
-      run: dotnet restore Bison.CLI/Bison.CLI.csproj
+      run: dotnet restore src/Bison.CLI/Bison.CLI.csproj
     - name: Build
       run: dotnet build src/Bison.CLI/Bison.CLI.csproj --no-restore
     - name: Test Bison.CLI.Test
