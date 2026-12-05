@@ -23,7 +23,7 @@ public class UITestW11 : PageTest
     {
         
         await Page.GotoAsync(baseUrl);
-        var OB = Page.Locator(".observationBox"); //ObservationBox element
+        var OB = Page.Locator(".observationbox"); //ObservationBox element
 
         //When logged out, the observationBox must be hidden
         await Page.GotoAsync(baseUrl);
@@ -88,7 +88,7 @@ in other terminal: use dotnet test (when in Bison.UI.Test directory)
          });
 
          var page = await browser.NewPageAsync();
-         var OB = page.Locator(".observationBox"); //
+         var OB = page.Locator(".observationbox"); //
 
         //When logged out, the observationBox must be hidden
         await page.GotoAsync(baseUrl);
