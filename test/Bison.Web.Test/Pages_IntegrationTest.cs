@@ -141,6 +141,9 @@ public class PagesIntegrationsTest : IClassFixture<WebApplicationFactory<Program
         Assert.Equal(HttpStatusCode.OK, postObs.StatusCode);
         Assert.Equal(HttpStatusCode.OK, publicAfterPost.StatusCode);
 
+        //Check that the form is on the page
+        Assert.NotNull(doc.QuerySelector(".observationbox"));
+
         //Check the observation is posted on the page
         Assert.DoesNotContain("Test observation", html); //Check it is not on the page before posting
         Assert.Contains("Test observation", htmlAfterPost); //checked that it now is htmlAfterPost posting
@@ -151,6 +154,22 @@ public class PagesIntegrationsTest : IClassFixture<WebApplicationFactory<Program
         Assert.Same(t, obs.Taxon); //Check taxon
 
 
+    }
+
+    [Fact]
+    public async Task Public_NotAuthenticatedUserCannotPostObservation()
+    {
+        //Arrange
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = true, HandleCookies = true });
+
+        //Act
+        var publicPage = await client.GetAsync("/ob");
+        var html = await publicPage.Content.ReadAsStringAsync();
+        //parse document so we can get the token
+        var form = await new HtmlParser().ParseDocumentAsync(html);
+
+        //Check that the form with class observationBox does not exist on the page
+        Assert.Null(form.QuerySelector(".observationbox"));
     }
 
     [Fact]
@@ -193,8 +212,8 @@ public class PagesIntegrationsTest : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task FilteredObservations_GETsuccess()
-    //Test that filteredobservations page can be accessed logged out have correct data
+    public async Task FilteredObservations_GETsuccessNotAuthenticatedUser()
+    //Test that filteredobservations page can be accessed logged out and have correct data
     {
         //Arrange
         var t = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName="TaxonName"};
@@ -217,8 +236,36 @@ public class PagesIntegrationsTest : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task UserTimeline_GETsuccess()
-    //Test that usertimeline page can be access logged out and out and have the correct data
+    public async Task FilteredObservations_GETsuccessAuthenticatedUser()
+    //Test that filteredobservations page can be accessed logged in and have correct data
+    {
+        //Arrange
+        var t = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName="TaxonName"};
+        _context.Add(t);
+
+        _context.SaveChanges();
+
+        var client = createAuthenticatedClient();
+
+        //Act
+        var response = await client.GetAsync("/obs/taxons/1");
+        var html = await response.Content.ReadAsStringAsync();
+
+        //Assert
+        //Check status code is OK
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        //Check that the GET-request contains the observation data
+        Assert.Contains("Observations filtered by TaxonName", html);
+
+        //Check that there are no redicrection to Login page
+        //This ensures the user is logged in
+        Assert.DoesNotContain("/Identity/Account/Login", html);
+    }
+
+    [Fact]
+    public async Task UserTimeline_GETsuccessNotAuthenticateduser()
+    //Test that usertimeline page can be access logged out and have the correct data
     {
         //Arrange
         //make Author
@@ -247,6 +294,228 @@ public class PagesIntegrationsTest : IClassFixture<WebApplicationFactory<Program
         Assert.Contains(o.Text, html);
         Assert.Contains(o.Taxon.VernacularName ,html);
         
+    }
+
+    [Fact]
+    public async Task UserTimeline_GETsuccessAuthenticateduser()
+    //Test that usertimeline page can be access logged out and have the correct data
+    {
+        //Arrange
+        //make Author
+        var a = new Author{UserName = "Test author"};
+        //make observation
+        var o = new Observation{Author = a, Text = "Test Text", Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName="Test TaxonName1"}};
+        
+        
+        _context.Authors.Add(a);
+        _context.Observations.Add(o);
+
+        _context.SaveChanges();
+
+        var client = createAuthenticatedClient();
+        
+        //Act
+        var response = await client.GetAsync("/obs/Test author");
+        var html = await response.Content.ReadAsStringAsync();
+
+        //Assert
+        //Check status code is OK
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        //Check that the GET-request contains the  Test author's"observation data
+        Assert.Contains(a.UserName + "'s Observations", html);
+        Assert.Contains(o.Text, html);
+        Assert.Contains(o.Taxon.VernacularName ,html);
+
+        //Check that there are no redicrection to Login page
+        //This ensures the user is logged in
+        Assert.DoesNotContain("/Identity/Account/Login", html);
+        
+    }
+
+    [Fact]
+    public async Task ObservationDetails_AuthenticatedUserCanPostComment()
+    //tes that an authenticated user can post a comment and that the data on the page is then correct after posting
+    {
+        //Arrange
+        var a = new Author{UserName = "Test user"};
+        _context.Authors.Add(a);
+        var t = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName="TaxonName"};
+        _context.Taxons.Add(t);
+        var o = new Observation{Author = a, Text = "Test observation", Taxon = t};
+        _context.Observations.Add(o);
+        _context.SaveChanges();
+
+    
+        var client = createAuthenticatedClient();
+
+        var publicPage = await client.GetAsync($"/ob/{o.PostId}");
+        var html = await publicPage.Content.ReadAsStringAsync();
+        //parse document so we can get the token
+        var doc = await new HtmlParser().ParseDocumentAsync(html);
+        //Get token, since it is required to send with it in the POST
+        var token = doc.QuerySelector("input[name='__RequestVerificationToken']")!.GetAttribute("value")!;
+        
+        //Act
+        //make form for the observation
+        var commentForm = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            { "__RequestVerificationToken", token },
+            { "comment", "Test comment" },
+        });
+
+        //Send the POST-request
+        var postComment = await client.PostAsync($"/ob/{o.PostId}?handler=Comment", commentForm);
+
+        //Send GET-request again and check the comment is on the page
+        var publicAfterPost = await client.GetAsync($"/ob/{o.PostId}");
+        var htmlAfterPost = await publicAfterPost.Content.ReadAsStringAsync();
+
+        //Get the observation from the database
+        var comment = _context.Comments.ElementAt(0);
+
+        //Assert
+        //Check status code of all get and post requests
+        Assert.Equal(HttpStatusCode.OK, publicPage.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, postComment.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, publicAfterPost.StatusCode);
+
+        //Check that the form is on the page
+        Assert.NotNull(doc.QuerySelector(".observationbox"));
+
+        //Check the comment is posted on the page
+        Assert.DoesNotContain("Test comment", html); //Check it is not on the page before posting
+        Assert.Contains("Test comment", htmlAfterPost); //checked that it now is htmlAfterPost posting
+
+        //Check the comment is stored
+        Assert.Equal(2, comment.PostId); //Check id
+        Assert.Equal("Test comment", comment.Text); //Check text
+
+
+    }
+
+    [Fact]
+    public async Task ObservationDetails_AuthenticatedUserCanPostProposal()
+    //tes that an authenticated user can post a proposal and that the data on the page is then correct after posting
+    {
+        //Arrange
+        var a = new Author{UserName = "Test user"};
+        _context.Authors.Add(a);
+        var t = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName="TaxonName"};
+        _context.Taxons.Add(t);
+        var o = new Observation{Author = a, Text = "Test observation", Taxon = t};
+        _context.Observations.Add(o);
+        _context.SaveChanges();
+
+    
+        var client = createAuthenticatedClient();
+
+        var publicPage = await client.GetAsync($"/ob/{o.PostId}");
+        var html = await publicPage.Content.ReadAsStringAsync();
+        //parse document so we can get the token
+        var doc = await new HtmlParser().ParseDocumentAsync(html);
+        //Get token, since it is required to send with it in the POST
+        var token = doc.QuerySelector("input[name='__RequestVerificationToken']")!.GetAttribute("value")!;
+        
+        //Act
+        //make form for the observation
+        var proposalForm = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            { "__RequestVerificationToken", token },
+            { "proposal", "Test proposal" },
+            { "ProposalTaxonId", "1"}
+        });
+
+        //Send the POST-request
+        var postProposal = await client.PostAsync($"/ob/{o.PostId}?handler=Proposal", proposalForm);
+
+        //Send GET-request again and check the comment is on the page
+        var publicAfterPost = await client.GetAsync($"/ob/{o.PostId}");
+        var htmlAfterPost = await publicAfterPost.Content.ReadAsStringAsync();
+
+        //Get the observation from the database
+        var proposal = _context.Proposals.ElementAt(0);
+
+        //Assert
+        //Check status code of all get and post requests
+        Assert.Equal(HttpStatusCode.OK, publicPage.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, postProposal.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, publicAfterPost.StatusCode);
+
+        //Check that the form is on the page
+        Assert.NotNull(doc.QuerySelector(".observationbox"));
+
+        //Check the comment is posted on the page
+        Assert.DoesNotContain("Test proposal", html); //Check it is not on the page before posting
+        Assert.Contains("Test proposal", htmlAfterPost); //checked that it now is htmlAfterPost posting
+
+        //Check the comment is stored
+        Assert.Equal(2, proposal.PostId); //Check id
+        Assert.Equal("Test proposal", proposal.Text); //Check text
+        Assert.Equal(t,proposal.Taxon);
+
+
+    }
+
+    [Fact]
+    public async Task ObservationDetail_NotAuthenticatedUserCannotPostCommentAndProposal()
+    {
+        //Arrange
+        //Arrange
+        var a = new Author{UserName = "Test user"};
+        _context.Authors.Add(a);
+        var t = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName="TaxonName"};
+        _context.Taxons.Add(t);
+        var o = new Observation{Author = a, Text = "Test observation", Taxon = t};
+        _context.Observations.Add(o);
+        _context.SaveChanges();
+
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = true, HandleCookies = true });
+
+        //Act
+        var publicPage = await client.GetAsync("/ob/1");
+        var html = await publicPage.Content.ReadAsStringAsync();
+        //parse document so we can get the token
+        var form = await new HtmlParser().ParseDocumentAsync(html);
+
+        //Check that the form with class observationBox does not exist on the page
+        Assert.Null(form.QuerySelector(".observationbox"));
+    }
+
+    [Fact]
+    public async Task Register_RegisteredUserGetsStoredInDatabase()
+    {
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+
+        var registerPage = await client.GetAsync("/Identity/Account/Register");
+        var html = await registerPage.Content.ReadAsStringAsync();
+        //parse document so we can get the token
+        var doc = await new HtmlParser().ParseDocumentAsync(html);
+        //Get token, since it is required to send with it in the POST
+        var token = doc.QuerySelector("input[name='__RequestVerificationToken']")!.GetAttribute("value")!;
+
+        //Act
+        //make form for the observation
+        var registerForm = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            { "__RequestVerificationToken", token },
+            { "Input.Email", "test@mail.com" },
+            { "Input.Password", "123456"},
+            { "Input.ConfirmPassword", "123456"}
+        });
+
+        //Send the POST-request
+        var postProposal = await client.PostAsync("/Identity/Account/Register", registerForm);
+
+        //Get user from database
+        var user = _context.Authors.ElementAt(0);
+
+        //Check it redirects to public-page
+        Assert.Equal("/", postProposal.Headers.Location?.OriginalString);
+
+        //Check the user is now in the database
+        Assert.Equal("test@mail.com", user.UserName);
+        Assert.Equal("test@mail.com", user.Email);   
     }
 
     public HttpClient createAuthenticatedClient()
