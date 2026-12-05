@@ -2,22 +2,31 @@ name: .NET Build and Test
 
 on:
   push:
-    branches: [main]
+    branches: [bison_cli]
   pull_request:
-    branches: [main]
+    branches: [bison_cli]
 jobs:
   build:
     runs-on: ubuntu-latest
     
     steps:
-    - uses: actions/checkout@v3
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: 8.0.x
-    - name: Restore dependencies
-      run: dotnet restore Bison.CLI/Bison.CLI.csproj
-    - name: Build
-      run: dotnet build Bison.CLI/Bison.CLI.csproj --no-restore
-    - name: Test
-      run: dotnet test Bison.CLI/Bison.CLI.csproj --no-build --verbosity normal
+      - uses: actions/checkout@v3
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore dependencies
+        run: |
+          dotnet restore src/Bison.CLI/Bison.CLI.csproj
+          dotnet restore src/Bison.CSVDBService/Bison.CSVDBService.csproj
+          dotnet restore src/SimpleDB/SimpleDB.csproj
+      - name: Build
+        run: |
+          dotnet build src/Bison.CLI/Bison.CLI.csproj --no-restore
+          dotnet build src/Bison.CSVDBService/Bison.CSVDBService.csproj --no-restore
+          dotnet build src/SimpleDB/SimpleDB.csproj --no-restore
+      - name: Test
+        run: |
+          dotnet test test/Bison.CLI.Test/Bison.CLI.Test.csproj --verbosity normal
+          dotnet test test/Bison.DB.Test/Bison.DB.Test.csproj --verbosity normal
+      

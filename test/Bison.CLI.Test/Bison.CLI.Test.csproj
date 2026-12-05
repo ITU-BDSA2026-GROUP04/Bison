@@ -24,7 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Bison.CLI\Bison.CLI.csproj" />
     <ProjectReference Include="..\..\src\Bison.CSVDBService\Bison.CSVDBService.csproj" />
-    <ProjectReference Include="..\CsvTest\CsvTest.csproj" />
+    <ProjectReference Include="..\Bison.DB.Test\Bison.DB.Test.csproj" />
   </ItemGroup>
 
 </Project>
