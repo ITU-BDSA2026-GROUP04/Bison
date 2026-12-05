@@ -22,21 +22,21 @@ public class UITestW11 : PageTest
    public async Task OBVisibilityTest()//Hidden when logged out, and visible when logged in/authenticated
     {
         
-        //Without Playwright Async
         await Page.GotoAsync(baseUrl);
         var OB = Page.Locator(".observationBox"); //ObservationBox element
-
 
         //When logged out, the observationBox must be hidden
         await Page.GotoAsync(baseUrl);
         await Expect(OB).ToBeHiddenAsync();
 
         //Able to log in and thereby be an authenticated user
-        await Page.GotoAsync(baseUrl + "/Identity/Account/Login");
+        await Page.GotoAsync($"{baseUrl} + /Identity/Account/Login");
         await Page.FillAsync("#Input_Email", "test@test.com");
         await Page.FillAsync("#Input_Password", "test01"); //Fill Log in form with test credentials
         await Page.ClickAsync("button[type='submit']"); //Click the Log in button to log
 
+        //from login page to homepage
+        await Page.WaitForURLAsync(url => !url.Contains("/Identity/Account/Login"));
 
         //When logged in, the observationBox must be visible
         await Page.GotoAsync(baseUrl);
