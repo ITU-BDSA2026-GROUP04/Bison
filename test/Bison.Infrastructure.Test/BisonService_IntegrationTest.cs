@@ -79,7 +79,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Check observation1 is correct
         Assert.Equal("Test Username1",observation1.Author);
         Assert.Equal("Test observation1",observation1.Message);
-        Assert.Equal("01.08.2021 08.30.00",observation1.Timestamp);
+        Assert.Equal("01/08/2021 08:30:00",observation1.Timestamp);
         Assert.Same(t1,observation1.Taxon);
         Assert.Equal(1,observation1.TaxonId);
         Assert.Equal(null,observation1.ImageURL);
@@ -89,7 +89,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Check observation2 is correct
         Assert.Equal("Test Username2",observation2.Author);
         Assert.Equal("Test observation2",observation2.Message);
-        Assert.Equal("01.08.2022 08.30.00",observation2.Timestamp);
+        Assert.Equal("01/08/2022 08:30:00",observation2.Timestamp);
         Assert.Same(t2,observation2.Taxon);
         Assert.Equal(2,observation2.TaxonId);
         Assert.Equal(null,observation2.ImageURL);
@@ -99,7 +99,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Check observation3 is correct
         Assert.Equal("Test Username3",observation3.Author);
         Assert.Equal("Test observation3",observation3.Message);
-        Assert.Equal("01.08.2023 08.30.00",observation3.Timestamp);
+        Assert.Equal("01/08/2023 08:30:00",observation3.Timestamp);
         Assert.Same(t3,observation3.Taxon);
         Assert.Equal(3,observation3.TaxonId);
         Assert.Equal(null,observation3.ImageURL);
@@ -204,7 +204,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Check observation1 is correct
         Assert.Equal("Test Username1",observation1.Author);
         Assert.Equal("Test observation1",observation1.Message);
-        Assert.Equal("01.08.2021 08.30.00",observation1.Timestamp);
+        Assert.Equal("01/08/2021 08:30:00",observation1.Timestamp);
         Assert.Same(t1,observation1.Taxon);
         Assert.Equal(1,observation1.TaxonId);
         Assert.Equal(null,observation1.ImageURL);
@@ -214,7 +214,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Check observation2 is correct
         Assert.Equal("Test Username1",observation2.Author);
         Assert.Equal("Test observation3",observation2.Message);
-        Assert.Equal("01.08.2023 08.30.00",observation2.Timestamp);
+        Assert.Equal("01/08/2023 08:30:00",observation2.Timestamp);
         Assert.Same(t3,observation2.Taxon);
         Assert.Equal(3,observation2.TaxonId);
         Assert.Equal(null,observation2.ImageURL);
@@ -333,7 +333,7 @@ public class BisonServiceIntegrationTest : IDisposable
        //Check that observation data is correct
        Assert.Equal("Test Username1", observation.Author);
        Assert.Equal("Test observation1", observation.Message);
-       Assert.Equal("01.08.2023 08.30.00", observation.Timestamp);
+       Assert.Equal("01/08/2023 08:30:00", observation.Timestamp);
        Assert.Same(c,comment);
        Assert.Same(p,proposal);
        Assert.Equal("New Birdie", observation.Level);
@@ -427,7 +427,7 @@ public class BisonServiceIntegrationTest : IDisposable
        //Check that observation data is correct
        Assert.Equal("Test Username1", observation.Author);
        Assert.Equal("Test observation1", observation.Message);
-       Assert.Equal("01.08.2023 08.30.00", observation.Timestamp);
+       Assert.Equal("01/08/2023 08:30:00", observation.Timestamp);
        Assert.Equal("New Birdie", observation.Level);
        Assert.Equal(null, observation.ImageURL);
         
@@ -502,7 +502,7 @@ public class BisonServiceIntegrationTest : IDisposable
        //Check that observation data is correct
        Assert.Equal("Test Username1", observation.Author);
        Assert.Equal("Test observation1", observation.Message);
-       Assert.Equal("01.08.2023 08.30.00", observation.Timestamp);
+       Assert.Equal("01/08/2023 08:30:00", observation.Timestamp);
        Assert.Same(c1,comment);
        Assert.Same(p1,proposal);
        Assert.Equal("New Birdie", observation.Level);
