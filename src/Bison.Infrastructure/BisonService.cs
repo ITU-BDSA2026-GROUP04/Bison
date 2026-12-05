@@ -36,14 +36,14 @@ public class ObservationService : IObservationService
     public List<ObservationViewModel> GetObservations(int page = 1)
     {
         return _repository.GetAllObservations(page)
-            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level, p.PostId)).ToList();
+            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level, p.PostId)).ToList();
     }
 
 
     public List<ObservationViewModel> GetObservationsFromAuthor(string author, int page = 1)
     {
         return _repository.GetByAuthor(author, page)
-            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString(), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level, p.PostId)).ToList();
+            .Select(p => new ObservationViewModel(p.Author.UserName, p.Text, p.TimeStamp.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture), p.Taxon, p.TaxonId, p.ImageURL, p.Author.Level, p.PostId)).ToList();
     }
 
     public ObservationDetailViewModel GetObservationDetailsById(int id, int page = 1)
@@ -55,7 +55,7 @@ public class ObservationService : IObservationService
         var comments = (post as Observation)?.Comments?.ToList() ?? new List<Comment>(); //if this post is an Observation, get its comments, otherwise return an empty list.
         var proposals = (post as Observation)?.Proposals?.ToList() ?? new List<Proposal>(); 
             return new ObservationDetailViewModel(
-                post.Author.UserName, post.Text, post.TimeStamp.ToString("dd/MM/yyyy HH:mm:ss"), comments, proposals, observation?.ImageURL, post.Author.Level);
+                post.Author.UserName, post.Text, post.TimeStamp.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture), comments, proposals, observation?.ImageURL, post.Author.Level);
     }
 
     public List<ObservationViewModel> GetFilteredObservations(int taxonId, int page = 1)
@@ -81,7 +81,7 @@ public class ObservationService : IObservationService
        var result = new List<ObservationViewModel> ();
        foreach(var ob in filteredObservations)
         {
-            result.Add(new ObservationViewModel(ob.Author.UserName,ob.Text,ob.TimeStamp.ToString(), ob.Taxon, ob.TaxonId, ob.ImageURL, ob.Author.Level, ob.PostId));
+            result.Add(new ObservationViewModel(ob.Author.UserName,ob.Text,ob.TimeStamp.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture), ob.Taxon, ob.TaxonId, ob.ImageURL, ob.Author.Level, ob.PostId));
         }
         return result;
     }
