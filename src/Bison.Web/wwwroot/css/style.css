@@ -137,6 +137,8 @@ div.page ul.observations li {
   -webkit-border-radius: 5px;
   min-height: 48px;
   position: relative;
+  display: flow-root;
+  overflow: hidden;
 }
 
 div.page ul.observations p {
