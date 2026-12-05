@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Net;
 using Microsoft.VisualBasic;
 using System.Runtime.Intrinsics.X86;
+using Xunit;
 
 
 public class PostRepositoryIntegrationTest : IDisposable
@@ -15,9 +16,7 @@ public class PostRepositoryIntegrationTest : IDisposable
 {
     private readonly SqliteConnection _connection;
     private readonly BisonDBContext _context;
-
     private readonly PostRepository _repository;
-
     public PostRepositoryIntegrationTest()
     //Runs before every test is run
     {   
@@ -821,6 +820,109 @@ public class PostRepositoryIntegrationTest : IDisposable
         Assert.Equal(170,XP_17observation);
         Assert.Equal("PrOrnithologist", Level_17observation);
         
+    }
+
+    [Fact]
+    public void CreateCommentAuthorIsNull()
+    //test that you cannot create a comment with an author that does not exist
+    {   
+        //Arrange
+        var repository = new PostRepository(_context);
+
+        //Act & Assert
+        var exception = Assert.Throws<Exception>(()=>repository.createComment(1, "comment","author"));
+
+        Assert.Contains("Author: 'author' not found.",exception.Message);
+
+    }
+
+    [Fact]
+    public void CreateComment_ObservationIsNull()
+    //test that you cannot create a comment with an observation that does not exist
+    {   
+        //Arrange
+        _context.Authors.Add(new Author{UserName = "author"});
+        _context.SaveChanges();
+
+        var repository = new PostRepository(_context);
+
+        //Act & Assert
+        var exception = Assert.Throws<Exception>(()=>repository.createComment(1, "comment","author"));
+
+        Assert.Contains("Observation: '1' not found.",exception.Message);
+
+    }
+
+    [Fact]
+    public void CreateProposal_AuthorIsNull()
+    //test that you cannot create a comment with an author that does not exist
+    {   
+        //Arrange
+        var repository = new PostRepository(_context);
+
+        //Act & Assert
+        var exception = Assert.Throws<Exception>(()=>repository.createProposal(1, "comment","author",1));
+
+        Assert.Contains("Author: 'author' not found.",exception.Message);
+
+    }
+
+    [Fact]
+    public void CreateProposal_ObservationIsNull()
+    //test that you cannot create a proposal with an observation that does not exist
+    {   
+        //Arrange
+        _context.Authors.Add(new Author{UserName = "author"});
+        _context.SaveChanges();
+
+        var repository = new PostRepository(_context);
+
+        //Act & Assert
+        var exception = Assert.Throws<Exception>(()=>repository.createProposal(1, "comment","author",1));
+
+        Assert.Contains("Observation: '1' not found.",exception.Message);
+
+    }
+
+    [Fact]
+    public void GetAllTaxons_returnCorrect()
+    {
+        //Arrange
+        //make taxons
+        var t1 = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName = "name1"};
+        var t2 = new Taxon{TaxonId = 2, dwc_TaxonID = "ID2", VernacularName = null};
+        var t3 = new Taxon{TaxonId = 3, dwc_TaxonID = "ID3", VernacularName = "name3"};
+        var t4 = new Taxon{TaxonId = 4, dwc_TaxonID = "ID4", VernacularName = null};
+        var t5 = new Taxon{TaxonId = 5, dwc_TaxonID = "ID5", VernacularName = "name5"};
+
+        _context.Taxons.AddRange(new List<Taxon>{t1,t2,t3,t4,t5});
+
+        _context.SaveChanges();
+        var repository = new PostRepository(_context);
+
+        //Act
+        var taxons = repository.GetAllTaxons();
+        var taxon1 = taxons.ElementAt(0);
+        var taxon2 = taxons.ElementAt(1);
+        var taxon3 = taxons.ElementAt(2);
+
+        //Assert
+        Assert.Equal(3,taxons.Count());
+
+        //Check taxon with id 1 is there with correct data
+        Assert.Equal(1,taxon1.TaxonId);
+        Assert.Equal("ID1",taxon1.dwc_TaxonID);
+        Assert.Equal("name1",taxon1.VernacularName);
+
+        //Check taxon with id 3 is there with correct data
+        Assert.Equal(3,taxon2.TaxonId);
+        Assert.Equal("ID3",taxon2.dwc_TaxonID);
+        Assert.Equal("name3",taxon2.VernacularName);
+
+        //Check taxon with id 5 is there with correct data
+        Assert.Equal(5,taxon3.TaxonId);
+        Assert.Equal("ID5",taxon3.dwc_TaxonID);
+        Assert.Equal("name5",taxon3.VernacularName);
     }
 
 }
