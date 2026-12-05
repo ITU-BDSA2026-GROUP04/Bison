@@ -2,9 +2,9 @@ name: .NET Build and Test
 
 on:
   push:
-    branches: [main]
+    branches: [bison_cli]
   pull_request:
-    branches: [main]
+    branches: [bison_cli]
 jobs:
   build:
     runs-on: ubuntu-latest
