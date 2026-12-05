@@ -52,6 +52,14 @@ public class UITestW11 : PageTest
         await Page.FillAsync("#Input_Email", temporaryEmail);
         await Page.FillAsync("#Input_Password", temporaryPassword);
 
+        //Check confirm password input field -> then fill   
+        var confirmPasswordInput = Page.Locator("#Input_ConfirmPassword");
+        if (await confirmPasswordInput.CountAsync() > 0)
+        {
+            await confirmPasswordInput.FillAsync(temporaryPassword);
+        }
+        
+
 
         //When logged in, the observationBox must be visible
         await Page.GotoAsync(baseUrl);
