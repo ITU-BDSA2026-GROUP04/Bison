@@ -48,6 +48,10 @@ public class UITestW11 : PageTest
         var temporaryEmail = $"tempuser{Guid.NewGuid()}temp@temp.com";
         const string temporaryPassword = "Temp01";
 
+        await Page.GotoAsync($"{baseUrl}/Identity/Account/Register");
+        await Page.FillAsync("#Input_Email", temporaryEmail);
+        await Page.FillAsync("#Input_Password", temporaryPassword);
+
 
         //When logged in, the observationBox must be visible
         await Page.GotoAsync(baseUrl);
