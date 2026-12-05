@@ -29,7 +29,6 @@ public class UITestW11 : PageTest
         await Page.GotoAsync(baseUrl);
         await Expect(OB).ToBeHiddenAsync();
 
-
         /*
         //Able to log in and thereby be an authenticated user
         await Page.GotoAsync($"{baseUrl} + /Identity/Account/Login");
@@ -40,7 +39,6 @@ public class UITestW11 : PageTest
        
         //From login page to homepage
         await Page.WaitForURLAsync(url => !url.Contains("/Identity/Account/Login"));
-
         */
 
         //Creating a temporary  user (just for this test) and logging that one in; instead of using test user; issues due to seeding
@@ -58,15 +56,31 @@ public class UITestW11 : PageTest
         {
             await confirmPasswordInput.FillAsync(temporaryPassword);
         }
-        
-
 
         //When logged in, the observationBox must be visible
         await Page.GotoAsync(baseUrl);
         await Assertions.Expect(OB).ToBeVisibleAsync();
-       
-       
-       /*With PLaywright
+
+    }
+    }
+
+/* Issue with running inside VSCode; due to Dev Kit Tool extension injectcs own target file
+instead: 
+
+To run test:
+
+running through local terminal:
+
+cd ~/Bison-2/src/Bison.Web
+dotnet run --urls "http://localhost:5273"
+
+in other terminal: use dotnet test (when in Bison.UI.Test directory)
+
+*/
+
+//Installed chromium
+
+/*With PLaywright
         using var playwright = await Playwright.CreateAsync(); 
         await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions 
         { 
@@ -90,22 +104,3 @@ public class UITestW11 : PageTest
         await page.GotoAsync(baseUrl);
         await Assertions.Expect(OB).ToBeVisibleAsync();
         */
-
-    }
-    }
-
-/* Issue with running inside VSCode; due to Dev Kit Tool extension injectcs own target file
-instead: 
-
-To run test:
-
-running through local terminal:
-
-cd ~/Bison-2/src/Bison.Web
-dotnet run --urls "http://localhost:5273"
-
-in other terminal: use dotnet test (when in Bison.UI.Test directory)
-
-*/
-
-//Installed chromium
