@@ -43,8 +43,8 @@ public class UITestW11 : PageTest
 
         //Creating a temporary  user (just for this test) and logging that one in; instead of using test user; issues due to seeding
         //Registering a new user
-        var temporaryEmail = $"tempuser{Guid.NewGuid()}temp@temp.com";
-        const string temporaryPassword = "Temp01";
+        var temporaryEmail = $"tempUser{Guid.NewGuid():N}@temp.com";
+        const string temporaryPassword = "Temp!01";
 
         await Page.GotoAsync($"{baseUrl}/Identity/Account/Register");
         await Page.FillAsync("#Input_Email", temporaryEmail);
@@ -56,6 +56,8 @@ public class UITestW11 : PageTest
         {
             await confirmPasswordInput.FillAsync(temporaryPassword);
         }
+
+        await Page.ClickAsync("button[type='submit']"); //Click the Log in button to log
 
         //When logged in, the observationBox must be visible
         await Page.GotoAsync(baseUrl);
