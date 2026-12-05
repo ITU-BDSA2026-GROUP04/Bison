@@ -16,17 +16,17 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - name: Restore dependencies
-        run: 
+        run: |
           dotnet restore src/Bison.CLI/Bison.CLI.csproj
           dotnet restore src/Bison.CSVDBService/Bison.CSVDBService.csproj
           dotnet restore src/SimpleDB/SimpleDB.csproj
       - name: Build
-        run: 
+        run: |
           dotnet build src/Bison.CLI/Bison.CLI.csproj --no-restore
           dotnet build src/Bison.CSVDBService/Bison.CSVDBService.csproj --no-restore
           dotnet build src/SimpleDB/SimpleDB.csproj --no-restore
       - name: Test
-        run: 
+        run: |
           dotnet test test/Bison.CLI.Test/Bison.CLI.Test.csproj --verbosity normal
           dotnet test test/Bison.DB.Test/Bison.DB.Test.csproj --verbosity normal
       
