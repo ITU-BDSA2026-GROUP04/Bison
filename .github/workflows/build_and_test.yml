@@ -27,6 +27,6 @@ jobs:
           dotnet build src/SimpleDB/SimpleDB.csproj --no-restore
       - name: Test
         run: |
-          dotnet test test/Bison.CLI.Test/Bison.CLI.Test.csproj --verbosity normal
-          dotnet test test/Bison.DB.Test/Bison.DB.Test.csproj --verbosity normal
+          dotnet test test/Bison.CLI.Test/Bison.CLI.Test.csproj --no-restore --verbosity normal
+          dotnet test test/Bison.DB.Test/Bison.DB.Test.csproj --no-restore --verbosity normal
       
