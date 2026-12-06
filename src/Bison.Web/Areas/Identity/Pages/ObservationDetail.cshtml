@@ -59,7 +59,7 @@
 
     <!--Proposal-->
     <h3>Proposals</h3>
-    @if (Model.Observations.Proposals != null || Model.Observations.Proposals.Any())
+    @if (Model.Observations.Proposals != null && Model.Observations.Proposals.Any())
             {
                 <ul id = "messagelist" class="observations">
             @foreach(var ob in Model.Observations.Proposals)
