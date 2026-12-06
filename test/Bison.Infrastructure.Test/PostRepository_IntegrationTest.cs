@@ -46,13 +46,13 @@ public class PostRepositoryIntegrationTest : IDisposable
             _context.Observations.AddRange(
             new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"}, 
                               Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "TESTID1"}, Text = "Test observation1", 
-                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")},
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")},
             new Observation { PostId = 2, Author = new Author{UserName = "Test Username2"}, 
                               Taxon = new Taxon{TaxonId = 2, dwc_TaxonID = "TESTID2"}, Text = "Test observation2", 
                               TimeStamp = DateTime.Parse("2022-08-01 08:30:00")},
             new Observation { PostId = 3, Author = new Author{UserName = "Test Username3"}, 
                               Taxon = new Taxon{TaxonId = 3, dwc_TaxonID = "TESTID3"}, Text = "Test observation3", 
-                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")});
+                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")});
             _context.SaveChanges();
     
             var repository = new PostRepository(_context);
@@ -70,7 +70,7 @@ public class PostRepositoryIntegrationTest : IDisposable
             Assert.Equal(1, observation1.Taxon.TaxonId);
             Assert.Equal("TESTID1", observation1.Taxon.dwc_TaxonID);
             Assert.Equal("Test observation1", observation1.Text);
-            Assert.Equal(DateTime.Parse("2021-08-01 08:30:00"), observation1.TimeStamp);
+            Assert.Equal(DateTime.Parse("2023-08-01 08:30:00"), observation1.TimeStamp);
 
             //Check observation2 is correct
             Assert.NotNull(observation2);
@@ -88,7 +88,7 @@ public class PostRepositoryIntegrationTest : IDisposable
             Assert.Equal(3, observation3.Taxon.TaxonId);
             Assert.Equal("TESTID3", observation3.Taxon.dwc_TaxonID);
             Assert.Equal("Test observation3", observation3.Text);
-            Assert.Equal(DateTime.Parse("2023-08-01 08:30:00"), observation3.TimeStamp);
+            Assert.Equal(DateTime.Parse("2021-08-01 08:30:00"), observation3.TimeStamp);
         
 
     }
@@ -252,22 +252,22 @@ public class PostRepositoryIntegrationTest : IDisposable
         _context.Observations.AddRange(
             new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"}, 
                               Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "TESTID1"}, Text = "Test observation1", 
-                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")},
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")},
             new Observation { PostId = 2, Author = new Author{UserName = "Test Username2"}, 
                               Taxon = new Taxon{TaxonId = 2, dwc_TaxonID = "TESTID2"}, Text = "Test observation2", 
                               TimeStamp = DateTime.Parse("2022-08-01 08:30:00")},
             new Observation { PostId = 3, Author = new Author{UserName = "Test Username3"}, 
                               Taxon = new Taxon{TaxonId = 3, dwc_TaxonID = "TESTID3"}, Text = "Test observation3", 
-                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")});
+                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")});
 
         _context.Comments.AddRange(
         new Comment { PostId = 4, ObservationId = 1, Author = new Author{UserName = "Test Username4"}, 
                             Text = "Test comment 1", 
-                            TimeStamp = DateTime.Parse("2023-08-01 08:30:00")},
+                            TimeStamp = DateTime.Parse("2023-08-01 10:30:00")},
         new Comment { PostId = 5, ObservationId = 2, Author = new Author{UserName = "Test Username5"}, 
                             Text = "Test comment 2", TimeStamp = DateTime.Parse("2023-08-01 09:30:00")},
         new Comment { PostId = 6, ObservationId = 1, Author = new Author{UserName = "Test Username6"}, 
-                            Text = "Test comment 3", TimeStamp = DateTime.Parse("2023-08-01 10:30:00")});
+                            Text = "Test comment 3", TimeStamp = DateTime.Parse("2023-08-01 08:30:00")});
         
         _context.SaveChanges();
 
@@ -293,14 +293,14 @@ public class PostRepositoryIntegrationTest : IDisposable
         Assert.Equal(4,firstCommentTo1.PostId);
         Assert.Equal("Test comment 1",firstCommentTo1.Text);
         Assert.Equal("Test Username4",firstCommentTo1.Author.UserName);
-        Assert.Equal(DateTime.Parse("2023-08-01 08:30:00"),firstCommentTo1.TimeStamp);
+        Assert.Equal(DateTime.Parse("2023-08-01 10:30:00"),firstCommentTo1.TimeStamp);
 
         //Second comment
         Assert.Equal(1,secondCommentTo1.ObservationId);
         Assert.Equal(6,secondCommentTo1.PostId);
         Assert.Equal("Test comment 3",secondCommentTo1.Text);
         Assert.Equal("Test Username6",secondCommentTo1.Author.UserName);
-        Assert.Equal(DateTime.Parse("2023-08-01 10:30:00"),secondCommentTo1.TimeStamp);
+        Assert.Equal(DateTime.Parse("2023-08-01 08:30:00"),secondCommentTo1.TimeStamp);
 
         //Test comment to observation 2
         Assert.Equal(2,observation1.Comments.Count()); //amount of comments should be 2
@@ -324,25 +324,25 @@ public class PostRepositoryIntegrationTest : IDisposable
         _context.Observations.AddRange(
             new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"}, 
                               Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "TESTID1"}, Text = "Test observation1", 
-                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")},
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")},
             new Observation { PostId = 2, Author = new Author{UserName = "Test Username2"}, 
                               Taxon = new Taxon{TaxonId = 2, dwc_TaxonID = "TESTID2"}, Text = "Test observation2", 
                               TimeStamp = DateTime.Parse("2022-08-01 08:30:00")},
             new Observation { PostId = 3, Author = new Author{UserName = "Test Username3"}, 
                               Taxon = new Taxon{TaxonId = 3, dwc_TaxonID = "TESTID3"}, Text = "Test observation3", 
-                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")});
+                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")});
 
         _context.Proposals.AddRange(
            
         new Proposal { PostId = 4, ObservationId = 1, Author = new Author{UserName = "Test Username4"}, 
                             Text = "Test proposal 1", Taxon = new Taxon{TaxonId = 4, dwc_TaxonID = "TaxonId4"},
-                            TimeStamp = DateTime.Parse("2023-08-01 08:30:00")},
+                            TimeStamp = DateTime.Parse("2023-08-01 10:30:00")},
         new Proposal { PostId = 5, ObservationId = 2, Author = new Author{UserName = "Test Username5"}, 
                             Text = "Test proposal 2", Taxon = new Taxon{TaxonId = 5, dwc_TaxonID = "TaxonId5"},
                             TimeStamp = DateTime.Parse("2023-08-01 09:30:00")},
         new Proposal { PostId = 6, ObservationId = 1, Author = new Author{UserName = "Test Username6"}, 
                             Text = "Test proposal 3", Taxon = new Taxon{TaxonId = 6, dwc_TaxonID = "TaxonId6"},
-                            TimeStamp = DateTime.Parse("2023-08-01 10:30:00")});
+                            TimeStamp = DateTime.Parse("2023-08-01 08:30:00")});
         
         _context.SaveChanges();
 
@@ -370,7 +370,7 @@ public class PostRepositoryIntegrationTest : IDisposable
         Assert.Equal("Test Username4",firstProposalTo1.Author.UserName);
         Assert.Equal(4,firstProposalTo1.Taxon.TaxonId);
         Assert.Equal("TaxonId4",firstProposalTo1.Taxon.dwc_TaxonID);
-        Assert.Equal(DateTime.Parse("2023-08-01 08:30:00"),firstProposalTo1.TimeStamp);
+        Assert.Equal(DateTime.Parse("2023-08-01 10:30:00"),firstProposalTo1.TimeStamp);
 
         //Second proposal
         Assert.Equal(1,secondProposalTo1.ObservationId);
@@ -379,7 +379,7 @@ public class PostRepositoryIntegrationTest : IDisposable
         Assert.Equal("Test Username6",secondProposalTo1.Author.UserName);
         Assert.Equal(6,secondProposalTo1.Taxon.TaxonId);
         Assert.Equal("TaxonId6",secondProposalTo1.Taxon.dwc_TaxonID);
-        Assert.Equal(DateTime.Parse("2023-08-01 10:30:00"),secondProposalTo1.TimeStamp);
+        Assert.Equal(DateTime.Parse("2023-08-01 08:30:00"),secondProposalTo1.TimeStamp);
 
         //Test proposal to observation 2
         Assert.Equal(2,observation1.Proposals.Count()); //amount of proposals should be 2
@@ -411,13 +411,13 @@ public class PostRepositoryIntegrationTest : IDisposable
         var o1 = new Observation { PostId = 1, Author = a1, 
                               Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "TESTID1"}, 
                               Text = "Test observation1", 
-                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")};
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
         var o2 = new Observation { PostId = 2, Author = a3, 
                               Taxon = new Taxon{TaxonId = 2, dwc_TaxonID = "TESTID2"}, Text = "Test observation2", 
                               TimeStamp = DateTime.Parse("2022-08-01 08:30:00")};
         var o3 = new Observation { PostId = 3, Author = a1, 
                               Taxon = new Taxon{TaxonId = 3, dwc_TaxonID = "TESTID3"}, Text = "Test observation3", 
-                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
+                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")};
 
         //Add posts to Author
         a1.Posts.Add(o1); a1.Posts.Add(o3);
@@ -448,7 +448,7 @@ public class PostRepositoryIntegrationTest : IDisposable
             Assert.Equal(1,obsByAuthor1.ElementAt(0).Taxon.TaxonId);
             Assert.Equal("TESTID1",obsByAuthor1.ElementAt(0).Taxon.dwc_TaxonID);
             Assert.Equal("Test observation1",obsByAuthor1.ElementAt(0).Text);
-            Assert.Equal(DateTime.Parse("2021-08-01 08:30:00"),obsByAuthor1.ElementAt(0).TimeStamp);
+            Assert.Equal(DateTime.Parse("2023-08-01 08:30:00"),obsByAuthor1.ElementAt(0).TimeStamp);
         Assert.Same(o3,obsByAuthor1.ElementAt(1)); //Second observation should be o3
             //Check o3 is correct
             Assert.Equal(3,obsByAuthor1.ElementAt(1).PostId);
@@ -458,7 +458,7 @@ public class PostRepositoryIntegrationTest : IDisposable
             Assert.Equal(3,obsByAuthor1.ElementAt(1).Taxon.TaxonId);
             Assert.Equal("TESTID3",obsByAuthor1.ElementAt(1).Taxon.dwc_TaxonID);
             Assert.Equal("Test observation3",obsByAuthor1.ElementAt(1).Text);
-            Assert.Equal(DateTime.Parse("2023-08-01 08:30:00"),obsByAuthor1.ElementAt(1).TimeStamp);
+            Assert.Equal(DateTime.Parse("2021-08-01 08:30:00"),obsByAuthor1.ElementAt(1).TimeStamp);
 
         //Check Author2 has correct observations
         Assert.Equal(0,obsByAuthor2.Count()); //Author2 should have 0 observations

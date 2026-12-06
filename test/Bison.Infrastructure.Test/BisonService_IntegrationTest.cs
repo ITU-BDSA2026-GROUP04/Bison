@@ -42,7 +42,7 @@ public class BisonServiceIntegrationTest : IDisposable
     }
 
     [Fact]
-    public void GetAllObservaions_returnsAllObservations()
+    public void GetAllObservations_returnsAllObservations()
     {   
         //Arrange
 
@@ -55,13 +55,13 @@ public class BisonServiceIntegrationTest : IDisposable
         _context.Observations.AddRange(
             new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"},
                               Taxon = t1, Text = "Test observation1", 
-                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")},
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")},
             new Observation { PostId = 2, Author = new Author{UserName = "Test Username2", XP = 30}, 
                               Taxon = t2, Text = "Test observation2", 
                               TimeStamp = DateTime.Parse("2022-08-01 08:30:00")}, 
             new Observation { PostId = 3, Author = new Author{UserName = "Test Username3", XP = 100}, 
                               Taxon = t3, Text = "Test observation3", 
-                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")});
+                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")});
             _context.SaveChanges();
 
         var service = new ObservationService(new PostRepository(_context));
@@ -79,7 +79,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Check observation1 is correct
         Assert.Equal("Test Username1",observation1.Author);
         Assert.Equal("Test observation1",observation1.Message);
-        Assert.Equal("01/08/2021 08:30:00",observation1.Timestamp);
+        Assert.Equal("01/08/2023 08:30:00",observation1.Timestamp);
         Assert.Same(t1,observation1.Taxon);
         Assert.Equal(1,observation1.TaxonId);
         Assert.Equal(null,observation1.ImageURL);
@@ -99,7 +99,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Check observation3 is correct
         Assert.Equal("Test Username3",observation3.Author);
         Assert.Equal("Test observation3",observation3.Message);
-        Assert.Equal("01/08/2023 08:30:00",observation3.Timestamp);
+        Assert.Equal("01/08/2021 08:30:00",observation3.Timestamp);
         Assert.Same(t3,observation3.Taxon);
         Assert.Equal(3,observation3.TaxonId);
         Assert.Equal(null,observation3.ImageURL);
@@ -115,11 +115,11 @@ public class BisonServiceIntegrationTest : IDisposable
         //Make observations
         var o1 = new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"}, 
                               Taxon = new Taxon{TaxonId = 1, dwc_TaxonID = "TESTID1"}, Text = "Test observation1", 
-                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
+                              TimeStamp = DateTime.Parse("2023-08-02 08:30:00")};
         
         var o2 = new Observation { PostId = 2, Author = new Author{UserName = "Test Username2"}, 
                               Taxon = new Taxon{TaxonId = 2, dwc_TaxonID = "TESTID2"}, Text = "Test observation2", 
-                              TimeStamp = DateTime.Parse("2023-08-02 08:30:00")};
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
 
         //make comments
         var c1 = new Comment{PostId = 3, ObservationId = 1, Author = new Author{UserName = "Test Username3"}, Text = "comment",};
@@ -181,13 +181,13 @@ public class BisonServiceIntegrationTest : IDisposable
         _context.Observations.AddRange(
             new Observation { PostId = 1, Author = a1,
                               Taxon = t1, Text = "Test observation1", 
-                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")},
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")},
             new Observation { PostId = 2, Author = a2, 
                               Taxon = t2, Text = "Test observation2", 
                               TimeStamp = DateTime.Parse("2022-08-01 08:30:00")}, 
             new Observation { PostId = 3, Author = a1, 
                               Taxon = t3, Text = "Test observation3", 
-                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")});
+                              TimeStamp = DateTime.Parse("2021-08-01 08:30:00")});
             _context.SaveChanges();
 
         var service = new ObservationService(new PostRepository(_context));
@@ -204,7 +204,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Check observation1 is correct
         Assert.Equal("Test Username1",observation1.Author);
         Assert.Equal("Test observation1",observation1.Message);
-        Assert.Equal("01/08/2021 08:30:00",observation1.Timestamp);
+        Assert.Equal("01/08/2023 08:30:00",observation1.Timestamp);
         Assert.Same(t1,observation1.Taxon);
         Assert.Equal(1,observation1.TaxonId);
         Assert.Equal(null,observation1.ImageURL);
@@ -214,7 +214,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Check observation2 is correct
         Assert.Equal("Test Username1",observation2.Author);
         Assert.Equal("Test observation3",observation2.Message);
-        Assert.Equal("01/08/2023 08:30:00",observation2.Timestamp);
+        Assert.Equal("01/08/2021 08:30:00",observation2.Timestamp);
         Assert.Same(t3,observation2.Taxon);
         Assert.Equal(3,observation2.TaxonId);
         Assert.Equal(null,observation2.ImageURL);
@@ -530,27 +530,27 @@ public class BisonServiceIntegrationTest : IDisposable
         //Make observations with every taxon
         var o1 = new Observation { PostId = 1, Author = new Author{UserName = "Test Username1"}, 
                               Taxon = t1, Text = "Test observation1", 
-                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
+                              TimeStamp = DateTime.Parse("2023-08-06 08:30:00")};
         
         var o2 = new Observation { PostId = 2, Author = new Author{UserName = "Test Username2"}, 
                               Taxon = t2, Text = "Test observation2", 
-                              TimeStamp = DateTime.Parse("2023-08-02 08:30:00")};
+                              TimeStamp = DateTime.Parse("2023-08-05 08:30:00")};
 
         var o3 = new Observation { PostId = 3, Author = new Author{UserName = "Test Username3"}, 
                               Taxon = t3, Text = "Test observation3", 
-                              TimeStamp = DateTime.Parse("2023-08-03 08:30:00")};
+                              TimeStamp = DateTime.Parse("2023-08-04 08:30:00")};
         
         var o4 = new Observation { PostId = 4, Author = new Author{UserName = "Test Username4"}, 
                               Taxon = t4, Text = "Test observation4", 
-                              TimeStamp = DateTime.Parse("2023-08-04 08:30:00")};
+                              TimeStamp = DateTime.Parse("2023-08-03 08:30:00")};
 
         var o5 = new Observation { PostId = 5, Author = new Author{UserName = "Test Username5"}, 
                               Taxon = t5, Text = "Test observation5", 
-                              TimeStamp = DateTime.Parse("2023-08-05 08:30:00")};
+                              TimeStamp = DateTime.Parse("2023-08-02 08:30:00")};
         
         var o6 = new Observation { PostId = 6, Author = new Author{UserName = "Test Username6"}, 
                               Taxon = t6, Text = "Test observation6", 
-                              TimeStamp = DateTime.Parse("2023-08-06 08:30:00")};
+                              TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
         
         _context.Observations.AddRange(new List<Observation>{o1,o2,o3,o4,o5,o6});
 
