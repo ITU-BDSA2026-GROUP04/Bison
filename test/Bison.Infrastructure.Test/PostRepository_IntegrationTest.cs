@@ -197,7 +197,7 @@ public class PostRepositoryIntegrationTest : IDisposable
         _context.SaveChanges();
 
         //Act
-        repository.createProposal(1,text,authorName);
+        repository.createProposal(1, text, authorName, 1);
 
         var observations = repository.GetAllObservations(1);
         var observation = observations.ElementAt(0);
