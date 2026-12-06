@@ -20,8 +20,6 @@ public class BisonServiceIntegrationTest : IDisposable
     private readonly SqliteConnection _connection;
     private readonly BisonDBContext _context;
 
-    private readonly PostRepository _repository;
-
     public BisonServiceIntegrationTest()
     //Runs before every test is run
     {   
