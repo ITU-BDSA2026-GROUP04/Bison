@@ -4,7 +4,7 @@ using Models;
 public class AuthorTests
 {
     [Fact]
-    public void New_Author_Starts_As_Newbie()
+    public void New_Author_Starts_As_New_Birdie()
     {
         // Arrange
         var author = new Author();
@@ -14,18 +14,20 @@ public class AuthorTests
 
         // Assert
         Assert.Equal(0, author.XP);
-        Assert.Equal("newbie", level);
+        Assert.Equal("New Birdie", level);
     }
 
     // Checks the level right below and right at each boundary
     [Theory]
-    [InlineData(0, "newbie")]
-    [InlineData(9, "newbie")]
-    [InlineData(10, "bronze spotter")]
-    [InlineData(49, "bronze spotter")]
-    [InlineData(50, "silver sharer")]
-    [InlineData(99, "silver sharer")]
-    [InlineData(100, "gold observer")]
+    [InlineData(0, "New Birdie")]
+    [InlineData(19, "New Birdie")]
+    [InlineData(20, "Yabow")]
+    [InlineData(49, "Yabow")]
+    [InlineData(50, "Birder")]
+    [InlineData(99, "Birder")]
+    [InlineData(100, "Twitcher")]
+    [InlineData(149, "Twitcher")]
+    [InlineData(150, "PrOrnithologist")]
     public void Level_Matches_XP(int xp, string expected)
     {
         // Arrange
@@ -40,12 +42,14 @@ public class AuthorTests
     
     // How much XP is needed for the next level
     [Theory]
-    [InlineData(0, 10)]
-    [InlineData(9, 10)]
-    [InlineData(10, 50)]
+    [InlineData(0, 20)]
+    [InlineData(19, 20)]
+    [InlineData(20, 50)]
     [InlineData(49, 50)]
     [InlineData(50, 100)]
     [InlineData(99, 100)]
+    [InlineData(100, 150)]
+    [InlineData(149, 150)]
     public void NextLevelXP_Matches_XP(int xp, int expected)
     {
         // Arrange
