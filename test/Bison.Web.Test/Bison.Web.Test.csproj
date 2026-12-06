@@ -21,6 +21,13 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="7.0.0"/>
+  </ItemGroup>
+
+   <ItemGroup>
+    <ProjectReference Include="..\..\src\Bison.Web\Bison.Web.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.0" />
+    <PackageReference Include="AngleSharp" Version="1.0.0" />
   </ItemGroup>
 
   <ItemGroup>

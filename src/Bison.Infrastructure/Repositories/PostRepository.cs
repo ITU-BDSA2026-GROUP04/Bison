@@ -20,20 +20,6 @@ public class PostRepository : IPostRepository //IAggregateRoot
     }
 
 
-public IEnumerable<Post> GetAll(int page = 1)
-    //New getObservations method from DBFacade.cs, but now using the DbContext and DbSet instead of raw SQL queries.
-    {
-        int pagesize = 32;
-        int offset = (page - 1) * pagesize;
-
-        return _context.Posts
-            .Include(p => p.Author)
-            .Include(p => p.Taxon)
-            .OrderBy(p => p.PostId)
-            .Skip(offset)
-            .Take(pagesize)
-            .ToList();
-    }
 
 public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
     //New getObservationsFromAuthor method from DBFacade.cs, but now using the DbContext and DbSet instead of raw SQL queries.
@@ -50,7 +36,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
             .ToList();
     }
 
-    //New observation creation feature
+    //Add observation feature
     public void createObservation(string text, string authorName, int taxonId, string? imageURL = null)
     {
         //Find author by name in the database, if not found, throw an exception
@@ -71,7 +57,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         }
         author.XP += 10; //10xp for creating observation
 
-        var taxon = _context.Taxons.Find(taxonId);
+        var taxon = GetTaxonById(taxonId);
         
         //Create new observation and add it to the database
         var observation = new Observation
@@ -88,7 +74,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         _context.SaveChanges();
     }
 
-    //New comment creation feature
+    //Add comment feature
     public void createComment(int observationId, string text, string authorName)
     {
         //Find author by name in the database, if not found, throw an exception
@@ -102,7 +88,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         var observation = _context.Observations.Find(observationId);
         if (observation == null)
         {
-            throw new Exception($"Observation: '{observationId}' not found."); //Obsrvation instead of post, since comments are only for observations
+            throw new Exception($"Observation: '{observationId}' not found."); //Observation instead of post, since comments are only for observations
         }
         author.XP += 5;
         //Create new comment and add it to the database
@@ -118,11 +104,10 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         _context.Comments.Add(comment);
         _context.SaveChanges();
 
-        //Not finished: actually able to commit a comment is not accessible yet
     }
 
 
-    //New proposal creation feature
+    //Add proposal feature
     public void createProposal(int observationId, string text, string authorName, int taxonId)
     {
         //Find author by name in the database, if not found, throw an exception
@@ -136,12 +121,13 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         var observation = _context.Observations.Find(observationId);
         if (observation == null)
         {
-            throw new Exception($"Observation: '{observationId}' not found."); //Obsrvation instead of post, since comments are only for observations
+            throw new Exception($"Observation: '{observationId}' not found."); //Observation instead of post, since comments are only for observations
         }
-
+        
         //Able to add taxon to proposal -> No longer default Årefodede
-        var taxon = _context.Taxons.Find(observation.TaxonId);
+        var taxon = GetTaxonById(observation.TaxonId);
 
+        author.XP += 5;
         //Create new proposal and add it to the database
         var proposal = new Proposal
         {
@@ -158,7 +144,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         }
 
         //Adding taxons to propose
-        public Taxon? GetTaxonById(int id)
+        public Taxon? GetTaxonById(int? id)
         {
             return _context.Taxons.Find(id);
         }

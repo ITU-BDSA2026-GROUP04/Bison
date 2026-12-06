@@ -5,7 +5,6 @@ namespace Bison.Infrastructure.Repositories;
 
 public interface IPostRepository
 {
-    IEnumerable<Post> GetAll(int page = 1);
     IEnumerable<Observation> GetByAuthor(string author, int page = 1);
 
     IEnumerable<Observation> GetAllObservations(int page = 1);
@@ -20,7 +19,7 @@ public interface IPostRepository
 
     Post GetById(int id);
 
-    Taxon? GetTaxonById(int id);
+    Taxon? GetTaxonById(int? id);
 
     //Added creation method for future observation, comment and proposal creation
     void createObservation(string text, string authorName, int taxonId, string? imageURL = null);
