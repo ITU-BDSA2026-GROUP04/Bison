@@ -457,6 +457,18 @@ public class PagesIntegrationsTest : IClassFixture<WebApplicationFactory<Program
         Assert.Equal(proposedTaxon.TaxonId, _context.Proposals.AsNoTracking().Single().TaxonId);
         Assert.Equal(5, _context.Authors.AsNoTracking().Single().XP);
 
+        //The selected taxon must appear in the proposal, not just in the dropdown.
+        var afterPost = await new HtmlParser().ParseDocumentAsync(htmlAfterPost);
+        var taxonLink = afterPost.QuerySelector("ul.observations li a[href='/obs/taxons/2']");
+        Assert.NotNull(taxonLink);
+        Assert.Equal("Another taxon", taxonLink.TextContent.Trim());
+
+        //The proposal and its taxon are also visible when signed out.
+        using var anonymousClient = _factory.CreateClient();
+        var anonymousResponse = await anonymousClient.GetAsync($"/ob/{o.PostId}");
+        Assert.Equal(HttpStatusCode.OK, anonymousResponse.StatusCode);
+        var anonymousPage = await new HtmlParser().ParseDocumentAsync(await anonymousResponse.Content.ReadAsStringAsync());
+        Assert.Equal("Another taxon", anonymousPage.QuerySelector("ul.observations li a[href='/obs/taxons/2']")?.TextContent.Trim());
 
 
     }

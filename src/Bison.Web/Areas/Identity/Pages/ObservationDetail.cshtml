@@ -71,6 +71,11 @@
                         </strong>
                         @ob.Text
                         <small>&mdash;@ob.TimeStamp.ToString("dd/MM/yyyy HH:mm")</small>
+                        @if (ob.Taxon != null)
+                        {
+                            <br />
+                            <small>Proposed taxon: <a href="/obs/taxons/@ob.TaxonId">@(ob.Taxon.VernacularName ?? ob.Taxon.dwc_TaxonID)</a></small>
+                        }
                     </p>
                     </li>
                 }  
