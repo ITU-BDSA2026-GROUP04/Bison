@@ -76,3 +76,6 @@ app.UseAuthorization();
 app.MapRazorPages();
 
 app.Run();
+
+// Lets the test project use WebApplicationFactory<Program>
+public partial class Program { }
