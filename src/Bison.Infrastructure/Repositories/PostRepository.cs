@@ -31,6 +31,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
             .Include(p => p.Author)
             .Include(p => p.Taxon)
             .Where(p => p.Author.UserName == author)
+            .OrderByDescending(p => p.TimeStamp)
             .Skip(offset)
             .Take(32)
             .ToList();
@@ -178,7 +179,7 @@ public IEnumerable<Observation> GetAllObservations(int page = 1){
         return _context.Observations
             .Include(p => p.Author)
             .Include(p => p.Taxon)
-            .OrderBy(p => p.PostId)
+            .OrderByDescending(p => p.TimeStamp)
             .Skip(offset)
             .Take(pagesize)
             .ToList();
