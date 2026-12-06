@@ -137,6 +137,8 @@ div.page ul.observations li {
   -webkit-border-radius: 5px;
   min-height: 48px;
   position: relative;
+  display: flow-root; /* Added to fix img wrapping */
+  overflow: hidden; /* Added to fix img wrapping */
 }
 
 div.page ul.observations p {
