@@ -11,7 +11,6 @@ public class Taxon
     public ICollection<Taxon> Children { get; set; } = new List<Taxon>();
 
     public bool isSubTaxon(Taxon ancestor) //one subtaxon only has a single parent, but can have multiple children
-    //We only search for the immediate children of the ancestor
     {
         Taxon? current = this;
         while (current != null)
@@ -23,14 +22,6 @@ public class Taxon
             current = current.Parent;
     
         }
-        return false;
-    }
-    public bool isSubTaxon2(Taxon ancestor)
-    {
-        if (ancestor.Children.Contains(this))
-        {
-            return true;
-        } 
         return false;
     }
 
