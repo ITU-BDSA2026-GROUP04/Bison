@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Diagnostics;
-using CsvTest;
 using System.Net;
 using System.Net.Http.Json;
 using HelpFunctions;
@@ -48,6 +47,7 @@ public class FuzzEndToEndTest : IClassFixture<WebApplicationFactory<ProgramDB>>
 
         await generateAndPostObservations(client);
         await generateAndPostComments(client);
+        await generateAndPostProposals(client);
 
         IEnumerable<Observation>? actualStoredObservations = await client.GetFromJsonAsync<IEnumerable<Observation>>("observations");
         //retrieve all stored comments and proposals and put them in the actualStored-lists
@@ -170,7 +170,7 @@ public class FuzzEndToEndTest : IClassFixture<WebApplicationFactory<ProgramDB>>
         }
     }
 
-    private async Task generateProposals(HttpClient client)
+    private async Task generateAndPostProposals(HttpClient client)
     {
         tree.create();
         //Make random proposals with id from 1-5 to ensure some are valid
@@ -196,7 +196,7 @@ public class FuzzEndToEndTest : IClassFixture<WebApplicationFactory<ProgramDB>>
             DateTimeOffset.UtcNow.ToUnixTimeSeconds(), //timestamp
             TaxonId); //Random taxonId
 
-            client.PostAsJsonAsync("proposal", pro);
+            await client.PostAsJsonAsync("proposal", pro);
             if(observationIdsThatExist.Contains(obsId) && tree.exists(TaxonId)){
                 expectedProposalsStored.Add(pro); 
             }
@@ -244,9 +244,13 @@ public class FuzzEndToEndTest : IClassFixture<WebApplicationFactory<ProgramDB>>
     {
         actualStoredComments.Sort((a, b) => {var r = a.ObservationId.CompareTo(b.ObservationId);
                                             if(r==0) r = a.Author.CompareTo(b.Author);
+                                            if(r==0) r = a.Message.CompareTo(b.Message);
+                                            if(r==0) r = a.Timestamp.CompareTo(b.Timestamp);
                                             return r;});
         expectedCommentsStored.Sort((a, b) => {var r = a.ObservationId.CompareTo(b.ObservationId);
                                             if(r==0) r = a.Author.CompareTo(b.Author);
+                                            if(r==0) r = a.Message.CompareTo(b.Message);
+                                            if(r==0) r = a.Timestamp.CompareTo(b.Timestamp);
                                             return r;});
     }
 
@@ -254,9 +258,13 @@ public class FuzzEndToEndTest : IClassFixture<WebApplicationFactory<ProgramDB>>
     {
         actualStoredProposals.Sort((a, b) => {var r = a.ObservationId.CompareTo(b.ObservationId);
                                             if(r==0) r = a.Author.CompareTo(b.Author);
+                                            if(r==0) r = a.TaxonId.CompareTo(b.TaxonId);
+                                            if(r==0) r = a.Timestamp.CompareTo(b.Timestamp);
                                             return r;});
         expectedProposalsStored.Sort((a, b) => {var r = a.ObservationId.CompareTo(b.ObservationId);
                                             if(r==0) r = a.Author.CompareTo(b.Author);
+                                            if(r==0) r = a.TaxonId.CompareTo(b.TaxonId);
+                                            if(r==0) r = a.Timestamp.CompareTo(b.Timestamp);
                                             return r;});
     }
 
@@ -264,11 +272,17 @@ public class FuzzEndToEndTest : IClassFixture<WebApplicationFactory<ProgramDB>>
     {
         list.Sort((a, b) => {var r = a.Id.CompareTo(b.Id);
                                             if(r==0) r = a.Author.CompareTo(b.Author);
+                                            if(r==0) r = a.Message.CompareTo(b.Message);
+                                            if(r==0) r = a.Timestamp.CompareTo(b.Timestamp);
                                             return r;});
         expectedObservationsStored.Sort((a, b) => {var r = a.Id.CompareTo(b.Id);
                                             if(r==0) r = a.Author.CompareTo(b.Author);
+                                            if(r==0) r = a.Message.CompareTo(b.Message);
+                                            if(r==0) r = a.Timestamp.CompareTo(b.Timestamp);
                                             return r;});
     }
+
+    
 
 
 
