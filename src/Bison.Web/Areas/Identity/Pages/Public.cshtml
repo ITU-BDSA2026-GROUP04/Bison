@@ -16,12 +16,12 @@
         <div class = "observationbox">
             <h3>What did you see, @(User.Identity.Name)?</h3>
             <form method="post">
-                <input style="float: left" type="text" asp-for="Text" required>
+                <input style="float: left" type="text" asp-for="Text" aria-label="Observation text" required>
                 <span asp-validation-for="Text"></span>
                 <input type="text" asp-for="ImageURL" placeholder="Add optional Image URL" />
 
                 <span asp-validation-for="ImageURL"></span>
-                <select asp-for="TaxonId" required>
+                <select asp-for="TaxonId" aria-label="Bird species" required>
                     <option value="">Select a taxon</option>
                     @foreach (var taxon in Model.Taxons.Where(t => !string.IsNullOrEmpty(t.VernacularName) ))//|| !string.IsNullOrWhiteSpace(t.ScientificName)
                     {
