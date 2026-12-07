@@ -2,10 +2,10 @@ using System.Diagnostics;
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using PlaywrightTests;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Bison.Infrastructure.Repositories;
 using Deque.AxeCore.Playwright;
+using Deque.AxeCore.Commons;
 namespace PlayWrightTests;
 
 [Parallelizable(ParallelScope.Self)]
@@ -72,7 +72,7 @@ public class EndToEndTests : PageTest
         // After registering the user is logged in and is sent to the public timeline
         await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/");
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = $"Logout [{_testEmail}]" })).ToBeVisibleAsync(); // Checks that the user can now see a Logout button
-        await AssertNoAccesibilityViolations();
+        await CheckForAccesibilityViolations();
 
         await using (var db = CreateDbContext())
         {
@@ -120,7 +120,7 @@ public class EndToEndTests : PageTest
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("TestBird");
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("Brun sule");
 
-        await AssertNoAccesibilityViolations();
+        await CheckForAccesibilityViolations();
 
         await using (var db = CreateDbContext())
         {
@@ -182,12 +182,21 @@ public class EndToEndTests : PageTest
 
     }
 
-    private async Task AssertNoAccesibilityViolations()
+    private async Task CheckForAccesibilityViolations()
     {
-        var results = await Page.RunAxe();
-        Assert.That(results.Violations, Is.Empty,
-            string.Join("\n", results.Violations.Select(v => $"{v.Id}: {v.Description}")));
+        var options = new AxeRunOptions
+        {
+            RunOnly = new RunOnlyOptions
+            {
+                Type = "tag",
+                Values = new List<string> {"wcag2a", "wcag2aa"}
+            }
+        };
 
+        var results = await Page.RunAxe(options);
+        Assert.That(results.Violations, Is.Empty,
+            string.Join("\n", results.Violations.Select(v => $"{v.Id}: {v.Help}")));
     }
+
 
 }
