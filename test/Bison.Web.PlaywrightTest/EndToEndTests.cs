@@ -19,7 +19,7 @@ public class EndToEndTests : PageTest
     [SetUp]
     public async Task Init()
     {
-        _testDbPath = Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid():N}.db"); //!! sets our test database path
+        _testDbPath = Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid():N}.db"); // sets our test database path
         _serverProcess = await MyEndToEndUtil.StartServer(_testDbPath);
         _testEmail = $"test_{Guid.NewGuid():N}@example.com"; // Fix!!
     }
@@ -122,6 +122,7 @@ public class EndToEndTests : PageTest
 
         await CheckForAccesibilityViolations();
 
+        // Checks that it is actually stored in the database as well
         await using (var db = CreateDbContext())
         {
             var obs = await db.Observations.Include(o => o.Author)
