@@ -156,6 +156,7 @@ coverage*.info
 # Visual Studio code coverage results
 *.coverage
 *.coveragexml
+coveragereport/
 
 # NCrunch
 _NCrunch_*
@@ -487,3 +488,4 @@ $RECYCLE.BIN/
 # SQLite temporary files (created while the app runs)
 *.db-shm
 *.db-wal
+
