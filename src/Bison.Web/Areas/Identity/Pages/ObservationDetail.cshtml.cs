@@ -65,9 +65,14 @@ public class ObservationDetailModel : PageModel
     {
         ModelState.Remove(nameof(comment));  
 
+        Taxons = _service.GetAllTaxons();
+        if (!Taxons.Any(t => t.TaxonId == ProposalTaxonId))
+        {
+            ModelState.AddModelError(nameof(ProposalTaxonId), "Select a valid taxon.");
+        }
+
         if (!ModelState.IsValid) //"Did the proposal break a rule?"
         {
-            Taxons = _service.GetAllTaxons();
             Observations = _service.GetObservationDetailsById(id); //"if it broke a rule, reload page"
             return Page();
         }

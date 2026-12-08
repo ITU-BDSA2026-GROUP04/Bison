@@ -662,6 +662,7 @@ public class BisonServiceIntegrationTest : IDisposable
         //Make observation for the comment
         var o = new Observation { PostId = 1, Author = new Author{UserName = "user", XP = 10}, 
                               Text = "Test observation1", 
+                              Taxon = new Taxon { TaxonId = 1, dwc_TaxonID = "ID1" },
                               TimeStamp = DateTime.Parse("2023-08-01 08:30:00")};
         
         var service = new ObservationService(new PostRepository(_context));
@@ -688,6 +689,7 @@ public class BisonServiceIntegrationTest : IDisposable
         Assert.Empty(observation.Comment);
         Assert.Equal("New Birdie", proposal.Author.Level);
         Assert.Equal(15, proposal.Author.XP);
+        Assert.Equal(taxonid, proposal.TaxonId);
 
     }
 

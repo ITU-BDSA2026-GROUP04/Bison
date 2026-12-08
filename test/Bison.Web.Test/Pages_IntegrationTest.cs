@@ -403,6 +403,8 @@ public class PagesIntegrationsTest : IClassFixture<WebApplicationFactory<Program
         _context.Authors.Add(a);
         var t = new Taxon{TaxonId = 1, dwc_TaxonID = "ID1", VernacularName="TaxonName"};
         _context.Taxons.Add(t);
+        var proposedTaxon = new Taxon{TaxonId = 2, dwc_TaxonID = "ID2", VernacularName="Another taxon"};
+        _context.Taxons.Add(proposedTaxon);
         var o = new Observation{Author = a, Text = "Test observation", Taxon = t};
         _context.Observations.Add(o);
         _context.SaveChanges();
@@ -423,7 +425,7 @@ public class PagesIntegrationsTest : IClassFixture<WebApplicationFactory<Program
         {
             { "__RequestVerificationToken", token },
             { "proposal", "Test proposal" },
-            { "ProposalTaxonId", "1"}
+            { "ProposalTaxonId", "2"}
         });
 
         //Send the POST-request
@@ -452,9 +454,62 @@ public class PagesIntegrationsTest : IClassFixture<WebApplicationFactory<Program
         //Check the comment is stored
         Assert.Equal(2, proposal.PostId); //Check id
         Assert.Equal("Test proposal", proposal.Text); //Check text
-        Assert.Equal(t,proposal.Taxon);
+        Assert.Equal(proposedTaxon.TaxonId, _context.Proposals.AsNoTracking().Single().TaxonId);
+        Assert.Equal(5, _context.Authors.AsNoTracking().Single().XP);
+
+        //The selected taxon must appear in the proposal, not just in the dropdown.
+        var afterPost = await new HtmlParser().ParseDocumentAsync(htmlAfterPost);
+        var taxonLink = afterPost.QuerySelector("ul.observations li a[href='/obs/taxons/2']");
+        Assert.NotNull(taxonLink);
+        Assert.Equal("Another taxon", taxonLink.TextContent.Trim());
+
+        //The proposal and its taxon are also visible when signed out.
+        using var anonymousClient = _factory.CreateClient();
+        var anonymousResponse = await anonymousClient.GetAsync($"/ob/{o.PostId}");
+        Assert.Equal(HttpStatusCode.OK, anonymousResponse.StatusCode);
+        var anonymousPage = await new HtmlParser().ParseDocumentAsync(await anonymousResponse.Content.ReadAsStringAsync());
+        Assert.Equal("Another taxon", anonymousPage.QuerySelector("ul.observations li a[href='/obs/taxons/2']")?.TextContent.Trim());
 
 
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("99999")]
+    [InlineData("not-a-number")]
+    public async Task ObservationDetails_InvalidProposalTaxonDoesNotStoreOrGiveXP(string taxonId)
+    {
+        //Arrange
+        var author = new Author { UserName = "Test user", XP = 10 };
+        var taxon = new Taxon { TaxonId = 1, dwc_TaxonID = "ID1", VernacularName = "TaxonName" };
+        var observation = new Observation { Author = author, Text = "Test observation", Taxon = taxon };
+        _context.Observations.Add(observation);
+        _context.SaveChanges();
+
+        using var client = createAuthenticatedClient();
+        var response = await client.GetAsync($"/ob/{observation.PostId}");
+        var doc = await new HtmlParser().ParseDocumentAsync(await response.Content.ReadAsStringAsync());
+        var token = doc.QuerySelector("input[name='__RequestVerificationToken']")!.GetAttribute("value")!;
+
+        //Act
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            { "__RequestVerificationToken", token },
+            { "proposal", "Keep this proposal text" },
+            { "ProposalTaxonId", taxonId }
+        });
+        var postResponse = await client.PostAsync($"/ob/{observation.PostId}?handler=Proposal", form);
+        var page = await new HtmlParser().ParseDocumentAsync(await postResponse.Content.ReadAsStringAsync());
+
+        //Assert
+        Assert.Equal(HttpStatusCode.OK, postResponse.StatusCode);
+        Assert.Empty(_context.Proposals);
+        Assert.Equal(10, _context.Authors.AsNoTracking().Single().XP);
+        Assert.Equal("Keep this proposal text", page.QuerySelector("#proposal")?.GetAttribute("value"));
+        Assert.NotEmpty(page.QuerySelector("[data-valmsg-for='ProposalTaxonId']")?.TextContent ?? "");
+        Assert.NotNull(page.QuerySelector("#ProposalTaxonId option[value='1']"));
     }
 
     [Fact]
