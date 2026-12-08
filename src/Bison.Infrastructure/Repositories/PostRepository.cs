@@ -124,8 +124,12 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
             throw new Exception($"Observation: '{observationId}' not found."); //Observation instead of post, since comments are only for observations
         }
         
-        //Able to add taxon to proposal -> No longer default Årefodede
-        var taxon = GetTaxonById(observation.TaxonId);
+        //Use the taxon selected for this proposal.
+        var taxon = GetTaxonById(taxonId);
+        if (taxon == null)
+        {
+            throw new ArgumentException($"Taxon: '{taxonId}' not found.", nameof(taxonId));
+        }
 
         author.XP += 5;
         //Create new proposal and add it to the database

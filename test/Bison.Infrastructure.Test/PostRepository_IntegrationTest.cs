@@ -196,10 +196,12 @@ public class PostRepositoryIntegrationTest : IDisposable
             new Author { Id = 2, UserName = "Test proposal author"}
         );
 
+        _context.Taxons.Add(new Taxon { TaxonId = 2, dwc_TaxonID = "TESTID2" });
+
         _context.SaveChanges();
 
         //Act
-        repository.createProposal(1,text,authorName,1);
+        repository.createProposal(1,text,authorName,2);
 
         var observations = repository.GetAllObservations(1);
         var observation = observations.ElementAt(0);
@@ -219,7 +221,42 @@ public class PostRepositoryIntegrationTest : IDisposable
         Assert.Equal("test proposal", proposal.Text);
         Assert.Equal("Test proposal author", proposal.Author.UserName);
         Assert.Equal(2, proposal.Author.Id);
+        Assert.Equal(2, _context.Proposals.AsNoTracking().Single().TaxonId);
     
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(99999)]
+    public void CreateProposal_InvalidTaxonDoesNotStoreOrGiveXP(int taxonId)
+    {
+        //Arrange
+        var author = new Author { UserName = "author", XP = 10 };
+        var observation = new Observation
+        {
+            Author = author,
+            Text = "Test observation",
+            Taxon = new Taxon { TaxonId = 1, dwc_TaxonID = "TESTID1" }
+        };
+        _context.Observations.Add(observation);
+        _context.SaveChanges();
+        var repository = new PostRepository(_context);
+
+        //Act
+        var exception = Assert.Throws<ArgumentException>(() =>
+            repository.createProposal(observation.PostId, "Test proposal", "author", taxonId));
+
+        //Assert
+        Assert.Equal("taxonId", exception.ParamName);
+        Assert.Empty(_context.Proposals);
+        Assert.Equal(10, author.XP);
+
+        //A later save must not persist a reward from the rejected proposal.
+        _context.SaveChanges();
+        _context.ChangeTracker.Clear();
+        Assert.Empty(_context.Proposals);
+        Assert.Equal(10, _context.Authors.Single().XP);
     }
 
     [Fact]
