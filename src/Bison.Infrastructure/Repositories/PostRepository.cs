@@ -55,8 +55,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
 
             //throw new Exception($"Author: '{authorName}' not found.");
         }
-        author.XP += 10; //10xp for creating observation
-
+        
         var taxon = GetTaxonById(taxonId);
         
         //Create new observation and add it to the database
@@ -71,6 +70,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
 
         //Add the observation to the database and save changes
         _context.Observations.Add(observation);
+        author.XP += 10; //10xp for creating observation
         _context.SaveChanges();
     }
 
