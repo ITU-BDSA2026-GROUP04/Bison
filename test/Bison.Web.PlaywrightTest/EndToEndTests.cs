@@ -1,9 +1,11 @@
 using System.Diagnostics;
-using System.Text.RegularExpressions;
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using PlaywrightTests;
+using Microsoft.EntityFrameworkCore;
+using Bison.Infrastructure.Repositories;
+using Deque.AxeCore.Playwright;
+using Deque.AxeCore.Commons;
 namespace PlayWrightTests;
 
 [Parallelizable(ParallelScope.Self)]
@@ -17,7 +19,7 @@ public class EndToEndTests : PageTest
     [SetUp]
     public async Task Init()
     {
-        _testDbPath = Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid():N}.db"); //!! sets our test database path
+        _testDbPath = Path.Combine(Path.GetTempPath(), $"bison_test_{Guid.NewGuid():N}.db"); // sets our test database path
         _serverProcess = await MyEndToEndUtil.StartServer(_testDbPath);
         _testEmail = $"test_{Guid.NewGuid():N}@example.com"; // Fix!!
     }
@@ -28,6 +30,15 @@ public class EndToEndTests : PageTest
         _serverProcess?.Kill(entireProcessTree: true); 
         _serverProcess?.Dispose();
         File.Delete(_testDbPath);
+    }
+
+    private BisonDBContext CreateDbContext()
+    {
+        var options = new DbContextOptionsBuilder<BisonDBContext>()
+            .UseSqlite($"Data Source={_testDbPath}") // same file as server process uses
+            .Options;
+        return new BisonDBContext(options);
+        
     }
 
     [Test]
@@ -61,6 +72,12 @@ public class EndToEndTests : PageTest
         // After registering the user is logged in and is sent to the public timeline
         await Expect(Page).ToHaveURLAsync($"{MyEndToEndUtil.BaseURL}/");
         await Expect(Page.GetByRole(AriaRole.Link, new() { Name = $"Logout [{_testEmail}]" })).ToBeVisibleAsync(); // Checks that the user can now see a Logout button
+        await CheckForAccesibilityViolations();
+
+        await using (var db = CreateDbContext())
+        {
+            Assert.That(await db.Users.AnyAsync(u => u.Email == _testEmail), Is.True); 
+        }
     }
 
     public async Task UserCanLogOut()
@@ -102,6 +119,18 @@ public class EndToEndTests : PageTest
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync(_testEmail);
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("TestBird");
         await Expect(Page.Locator("#messagelist")).ToContainTextAsync("Brun sule");
+
+        await CheckForAccesibilityViolations();
+
+        // Checks that it is actually stored in the database as well
+        await using (var db = CreateDbContext())
+        {
+            var obs = await db.Observations.Include(o => o.Author)
+                .SingleAsync(o => o.Text == "TestBird");
+            Assert.That(obs.Author.Email, Is.EqualTo(_testEmail));
+            Assert.That(obs.TaxonId, Is.EqualTo(41));
+        }
+
     }
     public async Task UserCanSeeTheSeededExampleData()
     {
@@ -121,6 +150,14 @@ public class EndToEndTests : PageTest
 
         var locatorComment = Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = commentText });
         await Expect(locatorComment).ToContainTextAsync($"{_testEmail} ({expectedLevel})");
+
+        await using (var db = CreateDbContext())
+        {
+            var com = await db.Comments.Include(com => com.Author)
+                .SingleAsync(com => com.Text == commentText);
+            Assert.That(com.Author.Email, Is.EqualTo(_testEmail));
+            Assert.That(com.ObservationId , Is.EqualTo(1));
+        }
     }
 
     public async Task UserGetsXP()
@@ -134,6 +171,7 @@ public class EndToEndTests : PageTest
 
         await Expect(Page.Locator("span")).ToContainTextAsync("15 / 20 XP"); // Check that the User XP = 15 
         await Page.GetByRole(AriaRole.Cell, new() { Name = "New Birdie" }).ClickAsync();
+        
     }
 
     public async Task UserLevelsUp()
@@ -142,6 +180,24 @@ public class EndToEndTests : PageTest
         
         await Expect(Page.Locator("span")).ToContainTextAsync("20 / 50 XP");
         await Page.GetByRole(AriaRole.Cell, new() { Name = "Yabow" }).ClickAsync();
+
     }
+
+    private async Task CheckForAccesibilityViolations()
+    {
+        var options = new AxeRunOptions
+        {
+            RunOnly = new RunOnlyOptions
+            {
+                Type = "tag",
+                Values = new List<string> {"wcag2a", "wcag2aa"}
+            }
+        };
+
+        var results = await Page.RunAxe(options);
+        Assert.That(results.Violations, Is.Empty,
+            string.Join("\n", results.Violations.Select(v => $"{v.Id}: {v.Help}")));
+    }
+
 
 }
