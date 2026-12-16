@@ -57,7 +57,7 @@ public class PublicModel : PageModel
 
         if (!string.IsNullOrWhiteSpace(ImageURL))
         {
-            //"if parsing fails, or it's neither http nor https" - just ImageURL validation
+            //ImageURL validation; including ensuring the ImageURL is either http or https - 
             if (!Uri.TryCreate(ImageURL, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
                 ModelState.AddModelError(nameof(ImageURL), "Image URL must start with http:// or https://");
