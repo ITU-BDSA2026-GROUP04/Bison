@@ -9,10 +9,10 @@ using Microsoft.Playwright.NUnit;
 using NUnit.Framework;
 using System.Threading.Tasks;
 
-namespace Bison.UI.Test;
+namespace Bison.Web.UI.Test;
 
 [TestFixture]
-public class UITestW11 : PageTest
+public class UITest : PageTest
 {
    private const string baseUrl = "http://localhost:5273"; 
 
