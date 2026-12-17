@@ -19,7 +19,7 @@ public interface IObservationService
 
     public List<Taxon> GetAllTaxons();
 
-    //For creating observations, comments and proposals
+    //For Creating observations, comments and proposals
     public void createObservation(string text, string authorName, int taxonId, string? imageURL = null);
     public void createComment(int postId, string text, string authorName); 
     public void createProposal(int postId, string text, string authorName, int taxonId); 
@@ -51,9 +51,9 @@ public class ObservationService : IObservationService
         var post = _repository.GetById(id);
         if (post == null) return null;
         
-        var observation = post as Observation; //Added since Image wouldn't show when share
-        var comments = (post as Observation)?.Comments?.ToList() ?? new List<Comment>(); //if this post is an Observation, get its comments, otherwise return an empty list.
-        var proposals = (post as Observation)?.Proposals?.ToList() ?? new List<Proposal>(); 
+        var observation = post as Observation; 
+        var comments = (post as Observation)?.Comments?.ToList() ?? new List<Comment>(); //check whether this post is an Observation, get its comments, otherwise return an empty list.
+        var proposals = (post as Observation)?.Proposals?.ToList() ?? new List<Proposal>(); //same check for proposals
             return new ObservationDetailViewModel(
                 post.Author.UserName, post.Text, post.TimeStamp.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture), comments, proposals, observation?.ImageURL, post.Author.Level);
     }

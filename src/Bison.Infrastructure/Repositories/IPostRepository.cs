@@ -10,21 +10,14 @@ public interface IPostRepository
     IEnumerable<Observation> GetAllObservations(int page = 1);
 
     IEnumerable<Taxon> GetAllTaxons();
-  
-    
-    // Task GetObservations(int page = 1); //Consider using Observation instead of T 
-    // Task GetObservationsFromAuthor(string author, int page = 1);
-    // Task GetObservationDetailsById(int id, int page = 1);
-    // Task<T> UnixTimeStampToDateTimeString(double unixTimeStamp);
 
     Post GetById(int id);
 
     Taxon? GetTaxonById(int? id);
 
-    //Added creation method for future observation, comment and proposal creation
+    //Methods for creating new observation, comment and proposals
     void createObservation(string text, string authorName, int taxonId, string? imageURL = null);
-    void createComment(int postId, string text, string authorName); //Or observationId instead of postId?
-    void createProposal(int postId, string text, string authorName, int taxonId); //Or observationId instead of postId?
+    void createComment(int postId, string text, string authorName); 
+    void createProposal(int postId, string text, string authorName, int taxonId); 
 
-    //Task<int> ObservationAsync(ObservationDTO dto); //DTO for new observation creation
 }
