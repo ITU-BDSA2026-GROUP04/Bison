@@ -9,7 +9,7 @@ namespace Bison.Web.Pages;
 public class PublicModel : PageModel
 {
     private readonly IObservationService _service;
-    public List<ObservationViewModel> Observations { get; set; } = new(); //added the new() 
+    public List<ObservationViewModel> Observations { get; set; } = new(); 
     public List<Taxon> Taxons {get; set;} = new(); //
 
     //Bind properties to connect HTML form inputs with PageModel 
@@ -38,7 +38,6 @@ public class PublicModel : PageModel
         return Page();
     }
  
-    //New; cause noting was working once clicked share -> might be because this was missing
     public ActionResult OnPost()
     {
         if (!ModelState.IsValid)
@@ -48,16 +47,16 @@ public class PublicModel : PageModel
             return Page();
         }
 
-        var authorName = User.Identity?.Name; //This is what the user writes
+        var authorName = User.Identity?.Name; //What the user writes
         
-        if (string.IsNullOrEmpty(authorName)) //Extra precaution
+        if (string.IsNullOrEmpty(authorName)) //Precaution
         {
             return RedirectToPage(); 
         }
 
         if (!string.IsNullOrWhiteSpace(ImageURL))
         {
-            //"if parsing fails, or it's neither http nor https" - just ImageURL validation
+            //ImageURL validation; including ensuring the ImageURL is either http or https - 
             if (!Uri.TryCreate(ImageURL, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
                 ModelState.AddModelError(nameof(ImageURL), "Image URL must start with http:// or https://");

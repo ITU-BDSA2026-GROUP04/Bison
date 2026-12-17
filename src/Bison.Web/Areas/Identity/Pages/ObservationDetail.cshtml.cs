@@ -44,7 +44,7 @@ public class ObservationDetailModel : PageModel
     {
         ModelState.Remove(nameof(proposal));  
 
-        if (!ModelState.IsValid) //"Did the comment break a rule?"
+        if (!ModelState.IsValid) //Check: Did the comment break a rule?
         {
             Taxons = _service.GetAllTaxons();
             Observations = _service.GetObservationDetailsById(id); //"if it broke a rule, reload page"
@@ -71,7 +71,7 @@ public class ObservationDetailModel : PageModel
             ModelState.AddModelError(nameof(ProposalTaxonId), "Select a valid taxon.");
         }
 
-        if (!ModelState.IsValid) //"Did the proposal break a rule?"
+        if (!ModelState.IsValid) //Check: Did the proposal break a rule?
         {
             Observations = _service.GetObservationDetailsById(id); //"if it broke a rule, reload page"
             return Page();

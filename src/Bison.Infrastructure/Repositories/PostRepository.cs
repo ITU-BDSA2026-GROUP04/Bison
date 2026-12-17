@@ -36,12 +36,12 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
             .ToList();
     }
 
-    //Add observation feature
+    //Create observation
     public void createObservation(string text, string authorName, int taxonId, string? imageURL = null)
     {
         //Find author by name in the database, if not found, throw an exception
-        var author = _context.Authors.FirstOrDefault(a => a.UserName == authorName || a.Email == authorName); //Newly added a.Email for more flexible search
-        if (author == null) //Or do something else?? like create perhaps
+        var author = _context.Authors.FirstOrDefault(a => a.UserName == authorName || a.Email == authorName); //Added a.Email for flexible search
+        if (author == null) 
         {
             author = new Author
             {
@@ -58,23 +58,23 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         
         var taxon = GetTaxonById(taxonId);
         
-        //Create new observation and add it to the database
+        //Create the new observation and add it to the database
         var observation = new Observation
         {
             Text = text,
             Author = author,
-            TimeStamp = DateTime.UtcNow,  //Adding timestamp as in Post.cs its just set to standard 01/01/0001 00:00:00
+            TimeStamp = DateTime.UtcNow,  
             Taxon = taxon,
             ImageURL = imageURL
         };
 
         //Add the observation to the database and save changes
         _context.Observations.Add(observation);
-        author.XP += 10; //10xp for creating observation
+        author.XP += 10; //increment by 10xp for creating observation
         _context.SaveChanges();
     }
 
-    //Add comment feature
+    //Create comment
     public void createComment(int observationId, string text, string authorName)
     {
         //Find author by name in the database, if not found, throw an exception
@@ -90,8 +90,9 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         {
             throw new Exception($"Observation: '{observationId}' not found."); //Observation instead of post, since comments are only for observations
         }
-        author.XP += 5;
-        //Create new comment and add it to the database
+        author.XP += 5; //increment by 5xp for creating comment
+
+        //Create new comment 
         var comment = new Comment
         {
             Text = text,
@@ -107,7 +108,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
     }
 
 
-    //Add proposal feature
+    //Create proposal
     public void createProposal(int observationId, string text, string authorName, int taxonId)
     {
         //Find author by name in the database, if not found, throw an exception
@@ -121,7 +122,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         var observation = _context.Observations.Find(observationId);
         if (observation == null)
         {
-            throw new Exception($"Observation: '{observationId}' not found."); //Observation instead of post, since comments are only for observations
+            throw new Exception($"Observation: '{observationId}' not found."); 
         }
         
         //Use the taxon selected for this proposal.
@@ -132,7 +133,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         }
 
         author.XP += 5;
-        //Create new proposal and add it to the database
+        //Create new proposal
         var proposal = new Proposal
         {
             Text = text,
@@ -147,7 +148,7 @@ public IEnumerable<Observation> GetByAuthor(string author, int page = 1)
         _context.SaveChanges();
         }
 
-        //Adding taxons to propose
+        //Taxons to propose
         public Taxon? GetTaxonById(int? id)
         {
             return _context.Taxons.Find(id);
@@ -189,10 +190,3 @@ public IEnumerable<Observation> GetAllObservations(int page = 1){
     }
 }
 
-    /*
-    public async Task<T> GetObservations(int page = 1) => await ... ; //Consider using Observation instead of T 
-    public async Task<T> GetObservationsFromAuthor(string author, int page = 1) => await ... ;
-    public async Task<T> GetObservationDetailsById(int id, int page = 1) => await ... ;
-
-    public async Task<T> UnixTimeStampToDateTimeString(double unixTimeStamp) => await ... ;
-    */
