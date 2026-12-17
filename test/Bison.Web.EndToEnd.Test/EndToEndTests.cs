@@ -27,8 +27,14 @@ public class EndToEndTests : PageTest
     [TearDown]
     public async Task Cleanup()
     {
-        _serverProcess?.Kill(entireProcessTree: true); 
-        _serverProcess?.Dispose();
+        if (_serverProcess != null)
+        {
+            _serverProcess.Kill(entireProcessTree: true);
+            await _serverProcess.WaitForExitAsync(); 
+            _serverProcess.Dispose();
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         File.Delete(_testDbPath);
     }
 
